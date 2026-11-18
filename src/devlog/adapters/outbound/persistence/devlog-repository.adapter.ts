@@ -1,0 +1,133 @@
+import { Injectable } from "@nestjs/common";
+import { DevlogRepositoryPort } from "../../../ports/outbound/devlog-repository.port";
+import { Devlog } from "../../../domain/devlog.model";
+import { SearchDevlogReqDto } from "../../inbound/dto/search-devlog-req.dto";
+import { SearchDevlogLine, SearchDevlogResDto } from "../../inbound/dto/search-devlog-res.dto";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { plainToInstance } from "class-transformer";
+import { DevlogEntity } from "./devlog.entity";
+import { DevlogMapper } from "./devlog.mapper";
+import { DevlogTagEntity } from "./devlog-tag.entity";
+import { DevlogFileEntity } from "./devlog-file.entity";
+import { CommentService } from "../../../../comment/comment.service";
+
+@Injectable()
+export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
+  constructor(
+    @InjectRepository(DevlogEntity)
+    private readonly repository: Repository<DevlogEntity>,
+    @InjectRepository(DevlogTagEntity)
+    private readonly tagRepository: Repository<DevlogTagEntity>,
+    @InjectRepository(DevlogFileEntity)
+    private readonly fileRepository: Repository<DevlogFileEntity>,
+
+    private readonly commentService: CommentService,
+  ) { }
+
+  async save(devlog: Devlog): Promise<number> {
+    const saved = await this.repository.save(DevlogMapper.toEntity(devlog));
+    await this.tagRepository.save(DevlogMapper.toTagEntity(devlog));
+    await this.fileRepository.save(DevlogMapper.toFileEntity(devlog));
+    return saved.devlogId;
+  }
+
+  async delete(devlogId: number): Promise<void> {
+    await this.repository.delete(devlogId);
+  }
+
+  async findOne(devlogId: number): Promise<Devlog | undefined> {
+    const entity = await this.repository.findOne({
+      where: { devlogId },
+      relations: { tags: true, files: true }
+    });
+    return !entity ? undefined : DevlogMapper.toDomain(entity);
+  }
+
+  async searchUserDevlog(params: SearchDevlogReqDto, userId: number): Promise<SearchDevlogResDto> {
+    let queryBuilder = await this.repository.createQueryBuilder("d")
+      .innerJoin("d.category", "c")
+      .select("d.devlog_id", "devlogId")
+      .addSelect("d.title", "title")
+      .addSelect("d.sub_title", "subTitle")
+      .addSelect("c.label", "categoryLabel")
+      .addSelect("d.tags", "tags")
+      .addSelect("d.created_at", "createdAt")
+      .addSelect("d.updated_at", "updatedAt")
+      .where("d.user_id = :userId", { userId });
+
+    if (params.keyword) {
+      if (params.target === "TITLE") {
+        queryBuilder = await queryBuilder.where(`d.title like '%${params.keyword}%'`);
+      } else if (params.target === "SUBTITLE") {
+        queryBuilder = await queryBuilder.where(`d.sub_title like '%${params.keyword}%'`);
+      } else if (params.target === "CONTENTS") {
+        queryBuilder = await queryBuilder.where(`d.contents like '%${params.keyword}%'`);
+      } else if (params.target === "TAG") {
+        queryBuilder = await queryBuilder.where(`d.tags like '%${params.keyword}%'`);
+      } else if (params.target === "CATEGORY") {
+        queryBuilder = await queryBuilder.where("c.label = :keyword", { keyword: params.keyword });
+      }
+    }
+
+    const totalPage = Math.ceil(await queryBuilder.getCount() / params.size);
+
+    const searchList = await queryBuilder
+      .skip(params.size * (params.page - 1))
+      .take(params.size)
+      .getRawMany();
+
+    const searchResult = searchList.map(
+      (row) => plainToInstance(
+        SearchDevlogLine,
+        row,
+        { excludeExtraneousValues: true, }
+      )
+    );
+    return new SearchDevlogResDto(params.size, totalPage, params.page, searchResult);
+  }
+
+  async searchPublished(params: SearchDevlogReqDto): Promise<SearchDevlogResDto> {
+    let queryBuilder = await this.repository.createQueryBuilder("d")
+      .innerJoin("d.category", "c")
+      .select("d.devlog_id", "devlogId")
+      .addSelect("d.title", "title")
+      .addSelect("d.sub_title", "subTitle")
+      .addSelect("c.label", "categoryLabel")
+      .addSelect("d.tags", "tags")
+      .addSelect("d.created_at", "createdAt")
+      .addSelect("d.updated_at", "updatedAt")
+      .where("d.is_published = :isPublished", { isPublished: true });
+
+    if (params.keyword) {
+      if (params.target === "TITLE") {
+        queryBuilder = await queryBuilder.where(`d.title like '%${params.keyword}%'`);
+      } else if (params.target === "SUBTITLE") {
+        queryBuilder = await queryBuilder.where(`d.sub_title like '%${params.keyword}%'`);
+      } else if (params.target === "CONTENTS") {
+        queryBuilder = await queryBuilder.where(`d.contents like '%${params.keyword}%'`);
+      } else if (params.target === "TAG") {
+        queryBuilder = await queryBuilder.where(`d.tags like '%${params.keyword}%'`);
+      } else if (params.target === "CATEGORY") {
+        queryBuilder = await queryBuilder.where("c.label = :keyword", { keyword: params.keyword });
+      }
+    }
+
+    const totalPage = Math.ceil(await queryBuilder.getCount() / params.size);
+
+    const searchList = await queryBuilder
+      .skip(params.size * (params.page - 1))
+      .take(params.size)
+      .getRawMany();
+
+    const searchResult = searchList.map(
+      (row) => plainToInstance(
+        SearchDevlogLine,
+        row,
+        { excludeExtraneousValues: true, }
+      )
+    );
+    return new SearchDevlogResDto(params.size, totalPage, params.page, searchResult);
+  }
+
+}

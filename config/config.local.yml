@@ -1,0 +1,44 @@
+server:
+  port: 3000
+
+app:
+  domain: 'http://localhost:3000'
+
+rss:
+  cacheExpiresIn: 300
+
+db:
+  type: 'postgres'
+  host: 'localhost'
+  port: 5432
+  username: 'kevinj'
+  password: '12345^'
+  database: 'devdb'
+  logging: true
+  # synchronize: true
+
+redis:
+  host: 'localhost'
+  port: 6379
+  db: 
+
+jwt:
+  accessSecret: 'my-secret'
+  refreshSecret: 'refresh-secret'
+  accessTokenExpiresIn: 3600
+  refreshTokenExpiresIn: 86400
+
+oauth:
+  google:
+    clientId: ${GOOGLE_CLIENT_ID}
+    clientSecret: ${GOOGLE_CLIENT_SECRET}
+  github:
+    clientId: ${GITHUB_CLIENT_ID}
+    clientSecret: ${GITHUB_CLIENT_SECRET}
+
+supabase:
+  url: ${SUPABASE_URL}
+  secretKey: ${SUPABASE_SECRET_KEY}
+  storage:
+    uploadBucket: 'uploads-dev'
+    expiresIn: 60

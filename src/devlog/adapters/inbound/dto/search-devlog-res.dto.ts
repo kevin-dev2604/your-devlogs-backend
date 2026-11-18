@@ -1,0 +1,33 @@
+import { Expose } from "class-transformer"
+
+export class SearchDevlogLine {
+  @Expose()
+  public readonly devlogId!: number;
+
+  @Expose()
+  public readonly title!: string;
+
+  @Expose()
+  public readonly subTitle?: string;
+
+  @Expose()
+  public readonly categoryLabel?: string;
+
+  @Expose()
+  public readonly tags?: string[];
+
+  @Expose()
+  public readonly createdAt!: Date;
+
+  @Expose()
+  public readonly updatedAt!: Date;
+}
+
+export class SearchDevlogResDto {
+  constructor(
+    public readonly size: number,
+    public readonly length: number,
+    public readonly page: number,
+    public readonly list: SearchDevlogLine[],
+  ) { }
+}

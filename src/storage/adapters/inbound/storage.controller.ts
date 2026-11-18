@@ -1,0 +1,42 @@
+import { Body, Controller, Get, Param, ParseIntPipe, Post, UseGuards } from "@nestjs/common";
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
+import { StorageUseCase } from "../../ports/inbound/storage.usecase";
+import { JwtAccessGuard } from "../../../auth/adapters/inbound/guards/jwt-access.guard";
+import { GetUser } from "../../../common/decorators/user.decorator";
+import { UploadFileInfoDto } from "./dto/upload-file-info.dto";
+import { UploadUrlInfo } from "../../ports/outbound/storage-repository.port";
+
+@ApiTags('파일첨부 관련 API') // Swagger UI에서 그룹핑할 태그명
+@ApiBearerAuth('access-token')
+@Controller('storage')
+export class StorageController {
+  constructor(
+    private readonly storageUseCase: StorageUseCase
+  ) { }
+
+  @Post('file/uploadUrl')
+  @UseGuards(JwtAccessGuard)
+  @ApiOperation({ summary: '파일 업로드 경로 요청', description: '파일 업로드를 위한 Presigned Url을 요청합니다.' })
+  @ApiResponse({ status: 200, description: '성공' })
+  @ApiResponse({ status: 401, description: '유효하지 않은 유저 토큰' })
+  async uploadUrl(
+    @GetUser() user: { userId: number },
+    @Body() uploadFileInfoDto: UploadFileInfoDto
+  ): Promise<UploadUrlInfo> {
+    const { path, fileSize } = uploadFileInfoDto;
+    return this.storageUseCase.generateUploadUrl(user.userId, path, fileSize);
+  }
+
+  @Get('file/:fileId/downloadUrl')
+  @UseGuards(JwtAccessGuard)
+  @ApiOperation({ summary: '파일 다운로드 경로 요청', description: '해당 파일의 다운로드를 위한 유효한 Presigned Url을 요청합니다.' })
+  @ApiResponse({ status: 200, description: '성공' })
+  @ApiResponse({ status: 401, description: '유효하지 않은 유저 토큰' })
+  async downloadUrl(
+    @GetUser() user: { userId: number },
+    @Param('fileId', ParseIntPipe) fileId: number
+  ) {
+    return this.storageUseCase.generateDownloadUrl(user.userId, fileId);
+  }
+
+}
