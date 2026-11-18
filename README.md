@@ -37,8 +37,8 @@
 
 ### 요구사항
 
-- Node.js 24+ (TODO: 사용 중인 버전으로 수정)
-- npm 또는 pnpm
+- Node.js 24+ <!-- (TODO: 사용 중인 버전으로 수정) -->
+- npm
 - Docker (로컬 DB / Redis 실행용)
 
 ### 설치 및 실행
