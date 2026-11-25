@@ -66,8 +66,8 @@ npm run start:dev
 
 서버가 실행되면 아래 주소에서 확인할 수 있습니다.
 
-- API: `http://localhost:3000`
-- Swagger 문서: `http://localhost:3000/api-docs#`
+- API: `http://localhost:4000`
+- Swagger 문서: `http://localhost:4000/api-docs#`
 
 ### 환경 변수
 

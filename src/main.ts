@@ -15,10 +15,10 @@ async function bootstrap() {
 
   // 1. Render가 주입하는 process.env.PORT를 최우선으로 읽고, 
   // 2. 그게 없으면 yml 설정 파일의 값을 읽고,
-  // 3. 그것마저 없으면 최종 대비책으로 3000을 씁니다.
+  // 3. 그것마저 없으면 최종 대비책으로 4000을 씁니다.
   const port = process.env.PORT
     || configService.get<number>('server.port')
-    || 3000;
+    || 4000;
 
   // 1. Swagger 설정 객체 생성
   const swaggerConfig = new DocumentBuilder()
@@ -51,7 +51,7 @@ async function bootstrap() {
   // 2. Swagger 문서 생성
   const document = SwaggerModule.createDocument(app, swaggerConfig);
 
-  // 3. Swagger UI 경로 설정 (예: http://localhost:3000/api-docs)
+  // 3. Swagger UI 경로 설정 (예: http://localhost:4000/api-docs)
   SwaggerModule.setup('api-docs', app, document);
 
   Logger.log(`Swagger API Docs available at ${process.env.NODE_ENV !== 'production' ? 'http://localhost:' + port : 'https://nest-hexagonal-template.onrender.com'}/api-docs`);

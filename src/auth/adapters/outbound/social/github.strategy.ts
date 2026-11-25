@@ -11,11 +11,12 @@ export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
   ) {
     const clientID = configService.get<string>('oauth.github.clientId') as string;
     const clientSecret = configService.get<string>('oauth.github.clientSecret') as string;
+    const appDomain = configService.get<string>('app.domain') as string;
 
     super({
       clientID,
       clientSecret,
-      callbackURL: 'http://localhost:3000/auth/signin/github/callback',
+      callbackURL: `${appDomain}/auth/signin/github/callback`,
       scope: ['user:email'],
     });
   }
