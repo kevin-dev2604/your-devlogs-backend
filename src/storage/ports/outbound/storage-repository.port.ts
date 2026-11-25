@@ -15,5 +15,5 @@ export interface DownloadUrlInfo {
 
 export abstract class StorageRepositoryPort {
   abstract generatePresignedUploadUrl(userId: number, path: string, fileSize?: number): Promise<UploadUrlInfo>;
-  abstract generatePresignedDownloadUrl(fileId: number, userId?: number): Promise<DownloadUrlInfo>;
+  abstract generatePresignedDownloadUrl(fileId: number): Promise<DownloadUrlInfo>;
 }

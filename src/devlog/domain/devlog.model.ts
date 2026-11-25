@@ -1,4 +1,5 @@
 import { Feed } from 'feed';
+import { CommentResponseDto } from '../../comment/dto/comment-response.dto';
 
 export interface DevlogProps {
   devlogId?: number;
@@ -11,6 +12,7 @@ export interface DevlogProps {
   isPublished?: boolean;
   tags?: string[];
   fileIds?: number[];
+  comments?: CommentResponseDto[];
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -28,6 +30,8 @@ export class Devlog {
   private _tags: string[];
   private _fileIds: number[];
 
+  public readonly comments: CommentResponseDto[];
+
   public readonly createdAt?: Date;
   public readonly updatedAt?: Date;
 
@@ -42,6 +46,7 @@ export class Devlog {
     this._isPublished = props.isPublished || false;
     this._tags = props.tags || [];
     this._fileIds = props.fileIds || [];
+    this.comments = props.comments || [];
     this.createdAt = props.createdAt;
     this.updatedAt = props.updatedAt;
   }
@@ -68,6 +73,7 @@ export class Devlog {
       contents: this.contents,
       tags: this.tags!,
       isPublished: this.isPublished,
+      comments: this.comments,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt,
     };

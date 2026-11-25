@@ -25,7 +25,7 @@ redis:
 jwt:
   accessSecret: 'my-secret'
   refreshSecret: 'refresh-secret'
-  accessTokenExpiresIn: 3600
+  accessTokenExpiresIn: 750
   refreshTokenExpiresIn: 86400
 
 oauth:

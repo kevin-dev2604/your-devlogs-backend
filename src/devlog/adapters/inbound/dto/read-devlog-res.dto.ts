@@ -1,5 +1,7 @@
 import { Expose, plainToInstance, Transform } from "class-transformer";
 import { Devlog } from "../../../domain/devlog.model";
+import { CommentResponseDto } from "../../../../comment/dto/comment-response.dto";
+import { FileDownloadInfoDto } from "../../../../storage/adapters/inbound/dto/file-download-info.dto";
 
 export class ReadDevlogResDto {
   @Expose()
@@ -22,10 +24,14 @@ export class ReadDevlogResDto {
   @Expose()
   public readonly tags?: string[];
   @Expose()
+  public readonly files?: FileDownloadInfoDto[];
+  @Expose()
+  public readonly comments?: CommentResponseDto[];
+  @Expose()
   public readonly isPublished?: boolean;
 
-  static fromModel(devlog: Devlog): ReadDevlogResDto {
-    return plainToInstance(ReadDevlogResDto, devlog, {
+  static from(devlog: Devlog, files?: FileDownloadInfoDto[]): ReadDevlogResDto {
+    return plainToInstance(ReadDevlogResDto, { ...devlog, files }, {
       excludeExtraneousValues: true, // @Expose() 데코레이터가 있는 필드만 포함
     });
   }

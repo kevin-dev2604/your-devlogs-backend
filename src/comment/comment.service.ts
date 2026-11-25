@@ -4,6 +4,7 @@ import { CommentCreateDto } from "./dto/comment-create.dto";
 import { CommentUpdateDto } from "./dto/comment-update.dto";
 import { plainToInstance } from "class-transformer";
 import { CommentResponseDto } from "./dto/comment-response.dto";
+import { UserInfoEntity } from "../auth/adapters/outbound/orm/user-info-orm.entity";
 
 @Injectable()
 export class CommentService {
@@ -48,7 +49,7 @@ export class CommentService {
       throw new NotFoundException(`Comment ${commentId} is not found.`);
     }
 
-    return plainToInstance(CommentResponseDto, comment, {
+    return plainToInstance(CommentResponseDto, { ...comment, ...comment.user }, {
       excludeExtraneousValues: true
     });
   }
@@ -58,7 +59,7 @@ export class CommentService {
 
     return list.map(
       (comment) => plainToInstance(
-        CommentResponseDto, comment,
+        CommentResponseDto, { ...comment, ...comment.user },
         { excludeExtraneousValues: true }
       )
     );

@@ -8,6 +8,8 @@ import { StorageUseCase } from './ports/inbound/storage.usecase';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { FileUploadEntity } from './adapters/outbound/file-upload-orm.entity';
 import { SupabaseModule } from '../common/infrastructure/supabase/supabase.module';
+import { FileInfoRepositoryAdapter } from './adapters/outbound/file-info-repository.adapter';
+import { FileInfoRepositoryPort } from './ports/outbound/file-info-repository.port';
 
 @Module({
   imports: [
@@ -30,6 +32,14 @@ import { SupabaseModule } from '../common/infrastructure/supabase/supabase.modul
       useExisting: StorageRepositoryAdapter,
     },
 
+    // [실체 인스턴스] 실제 DB를 찌르는 어댑터 클래스를 먼저 등록합니다.
+    FileInfoRepositoryAdapter,
+    // [상황 A/B 지원] 자식 포트 타입으로 주입받는 곳에 어댑터를 연결
+    {
+      provide: FileInfoRepositoryPort,
+      useExisting: FileInfoRepositoryAdapter,
+    },
+
     // =======================================================
     // 2. Inbound 영역 (Driving UseCase & Service)
     // =======================================================
@@ -44,6 +54,6 @@ import { SupabaseModule } from '../common/infrastructure/supabase/supabase.modul
     },
     // [상황 B 지원] 공통/부모 유즈케이스 타입으로 주입받는 곳에도 '동일한' 서비스 인스턴스를 연결 (지금은 미사용)
   ],
-  exports: []
+  exports: [FileInfoRepositoryPort]
 })
 export class StorageModule { }

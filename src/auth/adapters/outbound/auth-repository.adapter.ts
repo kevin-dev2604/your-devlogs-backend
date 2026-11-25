@@ -14,16 +14,15 @@ export class AuthRepositoryAdapter implements AuthRepositoryPort {
     private jwtService: JwtService
   ) { }
 
-  async generateToken(userId: number): Promise<TokenInfoDto> {
+  async generateToken(userId: number, existsRefreshToken?: string): Promise<TokenInfoDto> {
     const payload = { userId };
-
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
         secret: this.configService.get<string>('jwt.accessSecret'),
         expiresIn: Number(this.configService.get<number>('jwt.accessTokenExpiresIn')),
       }),
-      this.jwtService.signAsync(payload, {
+      existsRefreshToken || this.jwtService.signAsync(payload, {
         secret: this.configService.get<string>('jwt.refreshSecret'),
         expiresIn: Number(this.configService.get<number>('jwt.refreshTokenExpiresIn')),
       })

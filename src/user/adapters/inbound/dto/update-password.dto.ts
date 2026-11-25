@@ -1,9 +1,9 @@
-import { IsEmail, IsNotEmpty, IsUrl } from "class-validator";
+import { IsPassword } from "../../../../common/decorators/is-password.decorator";
 
 export class UpdatePasswordDto {
-  @IsNotEmpty()
+  @IsPassword()
   public readonly oldPassword!: string;
 
-  @IsNotEmpty()
+  @IsPassword()
   public readonly newPassword!: string;
 }

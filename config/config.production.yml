@@ -17,10 +17,10 @@ redis:
   url: ${UPSTASH_REDIS_URL}
 
 jwt:
-  accessSecret: 'my-secret'
-  refreshSecret: 'refresh-secret'
+  accessSecret: 'Zpsr5RsG7ee8sQMO/ycVXJ2s0Iwga8q0tPzdu2V3Ms4='
+  refreshSecret: 'hGgVh+eIu32j1m+jxoVuN3/Ggb3YWa8tYZNSkl7hP3A='
   accessTokenExpiresIn: 750      # 보통 짧게 설정 (15분)
-  refreshTokenExpiresIn: 604800  # 보통 길게 설정 (7일)
+  refreshTokenExpiresIn: 1209600  # 보통 길게 설정 (14일)
 
 oauth:
   google:

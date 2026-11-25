@@ -1,11 +1,11 @@
 import { IsNotEmpty, MinLength } from "class-validator";
+import { IsPassword } from "../../../../common/decorators/is-password.decorator";
 
 export class AuthCredentialDto {
   @IsNotEmpty()
   public readonly loginId!: string;
 
-  @IsNotEmpty()
-  @MinLength(8)
+  @IsPassword()
   public readonly loginPw!: string;
 
   constructor(loginId: string, loginPw: string) {

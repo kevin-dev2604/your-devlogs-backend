@@ -390,7 +390,7 @@
         "name": "email",
         "comment": "email address",
         "dataType": "varchar",
-        "options": 0
+        "options": 8
       },
       "WA44DqbSGXSGLgWmCincK": {
         "id": "WA44DqbSGXSGLgWmCincK",

@@ -29,6 +29,7 @@ export class AuthController {
   @Post('signin')
   @ApiOperation({ summary: '로그인', description: 'ID와 패스워드를 통해 로그인합니다.' })
   @ApiResponse({ status: 200, description: '로그인 성공' })
+  @ApiResponse({ status: 400, description: '잘못된 패스워드 규칙 (8자 이상, 영문자, 숫자, 특수문자를 포함해야 함)' })
   @ApiResponse({ status: 401, description: '패스워드 오류' })
   @ApiResponse({ status: 404, description: '미가입 ID' })
   @ApiResponse({ status: 409, description: 'OAuth 로그인 대상' })

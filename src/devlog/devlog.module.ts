@@ -17,6 +17,7 @@ import { DevlogSchedulingService } from './devlog-scheduling.service';
 import { DevlogTagEntity } from './adapters/outbound/persistence/devlog-tag.entity';
 import { DevlogFileEntity } from './adapters/outbound/persistence/devlog-file.entity';
 import { CommentModule } from '../comment/comment.module';
+import { StorageModule } from '../storage/storage.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { CommentModule } from '../comment/comment.module';
     // 💡 이 부분이 반드시 들어가 있어야 Nest.js가 (Domain의)Repository를 생성해 줍니다!
     TypeOrmModule.forFeature([DevlogEntity, DevlogTagEntity, DevlogFileEntity]),
     CommentModule,
+    StorageModule,
   ],
   controllers: [DevlogUserController, PublishedDevlogController],
   providers: [

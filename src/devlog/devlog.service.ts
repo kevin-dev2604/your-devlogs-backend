@@ -10,12 +10,14 @@ import { Devlog } from "./domain/devlog.model";
 import { customAlphabet } from 'nanoid';
 import { DevlogStorePort } from "./ports/outbound/devlog-store.port";
 import { TagKeywordCounts } from "./adapters/inbound/dto/tag-keyword-counts.dto";
+import { FileInfoRepositoryPort } from "../storage/ports/outbound/file-info-repository.port";
 
 @Injectable()
 export class DevlogService implements DevlogUseCase {
   constructor(
     private readonly devlogRepositoryPort: DevlogRepositoryPort,
     private readonly devlogStorePort: DevlogStorePort,
+    private readonly fileInfoRepositoryPort: FileInfoRepositoryPort,
   ) { }
 
   async createDevlog(userId: number, dto: CreateDevlogReqDto): Promise<number> {
@@ -24,8 +26,8 @@ export class DevlogService implements DevlogUseCase {
 
     const publicId = `contents_${nano()}`;
 
-    const { title, subTitle, contents, categoryId, tags } = dto;
-    const devlog = Devlog.create({ userId, publicId, title, subTitle, contents, categoryId, tags });
+    const { title, subTitle, contents, categoryId, tags, fileIds } = dto;
+    const devlog = Devlog.create({ userId, publicId, title, subTitle, contents, categoryId, tags, fileIds });
 
     const devlogId = await this.devlogRepositoryPort.save(devlog);
     return devlogId;
@@ -70,7 +72,8 @@ export class DevlogService implements DevlogUseCase {
       throw new NotFoundException(`Cannot find devlog having id ${devlog}`);
     }
 
-    return ReadDevlogResDto.fromModel(devlog);
+    const files = await this.fileInfoRepositoryPort.getFileInfoList(devlog.fileIds);
+    return ReadDevlogResDto.from(devlog, files);
   }
 
   async searchDevlog(params: SearchDevlogReqDto, userId?: number): Promise<SearchDevlogResDto> {

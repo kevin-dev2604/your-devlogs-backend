@@ -12,7 +12,7 @@ export class StorageService implements StorageUseCase {
     return await this.storageRepositoryPort.generatePresignedUploadUrl(userId, path, fileSize);
   }
 
-  async generateDownloadUrl(userId: number, fileId: number): Promise<DownloadUrlInfo> {
-    return await this.storageRepositoryPort.generatePresignedDownloadUrl(fileId, userId);
+  async generateDownloadUrl(fileId: number): Promise<DownloadUrlInfo> {
+    return await this.storageRepositoryPort.generatePresignedDownloadUrl(fileId);
   }
 }

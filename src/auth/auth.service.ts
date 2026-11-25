@@ -24,7 +24,8 @@ export class AuthService implements AuthUseCase {
     const signupProps = {
       loginId: createUserDto.loginId,
       loginPw: await this.encode(createUserDto.loginPw),
-      username: createUserDto.username
+      username: createUserDto.username,
+      email: createUserDto.email,
     }
     const user: User = new User(signupProps);
     await this.userRepositoryPort.createUser(user);
@@ -96,9 +97,12 @@ export class AuthService implements AuthUseCase {
   }
 
   async refresh(userId: number): Promise<TokenInfoDto> {
-    let tokenInfo = await this.jwtPort.generateToken(userId);
+    const existsRefreshToken = await this.authRepositoryPort.getRefreshToken(userId);
+    let tokenInfo = await this.jwtPort.generateToken(userId, existsRefreshToken || undefined);
 
-    await this.authRepositoryPort.saveRefreshToken(userId, tokenInfo.refreshToken);
+    if (!existsRefreshToken) {
+      await this.authRepositoryPort.saveRefreshToken(userId, tokenInfo.refreshToken);
+    }
 
     return tokenInfo;
   }

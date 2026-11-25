@@ -62,7 +62,7 @@ export class StorageRepositoryAdapter implements StorageRepositoryPort {
     return result;
   }
 
-  async generatePresignedDownloadUrl(fileId: number, userId?: number): Promise<DownloadUrlInfo> {
+  async generatePresignedDownloadUrl(fileId: number): Promise<DownloadUrlInfo> {
     let pathInBucket: string | undefined;
     let fileName: string | undefined;
 
@@ -75,11 +75,11 @@ export class StorageRepositoryAdapter implements StorageRepositoryPort {
 
       pathInBucket = fileUploadEntity?.fileStoragePath;
       fileName = fileUploadEntity?.fileName;
-      const fileOwnerId = fileUploadEntity?.createdBy;
+      // const fileOwnerId = fileUploadEntity?.createdBy;
 
-      if (!!userId && fileOwnerId !== userId) {
-        throw new NotAcceptableException('This file is only allowed to owner user.');
-      }
+      // if (!!userId && fileOwnerId !== userId) {
+      //   throw new NotAcceptableException('This file is only allowed to owner user.');
+      // }
     });
 
     if (!pathInBucket) {

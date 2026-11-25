@@ -20,10 +20,10 @@ redis:
   db: 
 
 jwt:
-  accessSecret: 'my-secret'
-  refreshSecret: 'refresh-secret'
-  accessTokenExpiresIn: 3600
-  refreshTokenExpiresIn: 86400
+  accessSecret: 'P%%3KRbzVKvNH-il'
+  refreshSecret: '!gHB5(;IpgT6;4OE'
+  accessTokenExpiresIn: 750
+  refreshTokenExpiresIn: 604800
 
 oauth:
   google:

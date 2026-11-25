@@ -11,6 +11,7 @@ import { DevlogMapper } from "./devlog.mapper";
 import { DevlogTagEntity } from "./devlog-tag.entity";
 import { DevlogFileEntity } from "./devlog-file.entity";
 import { CommentService } from "../../../../comment/comment.service";
+import { CommentResponseDto } from "../../../../comment/dto/comment-response.dto";
 
 @Injectable()
 export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
@@ -41,7 +42,8 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
       where: { devlogId },
       relations: { tags: true, files: true }
     });
-    return !entity ? undefined : DevlogMapper.toDomain(entity);
+    const comments: CommentResponseDto[] = await this.commentService.listComment(devlogId);
+    return !entity ? undefined : DevlogMapper.toDomain(entity, comments);
   }
 
   async searchUserDevlog(params: SearchDevlogReqDto, userId: number): Promise<SearchDevlogResDto> {

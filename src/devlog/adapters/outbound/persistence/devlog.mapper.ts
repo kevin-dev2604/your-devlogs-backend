@@ -1,10 +1,11 @@
+import { CommentResponseDto } from "../../../../comment/dto/comment-response.dto";
 import { Devlog } from "../../../domain/devlog.model";
 import { DevlogFileEntity } from "./devlog-file.entity";
 import { DevlogTagEntity } from "./devlog-tag.entity";
 import { DevlogEntity } from "./devlog.entity";
 
 export class DevlogMapper {
-  static toDomain(entity: DevlogEntity): Devlog {
+  static toDomain(entity: DevlogEntity, comments: CommentResponseDto[]): Devlog {
     return Devlog.reconstitute({
       devlogId: entity.devlogId,
       userId: entity.userId,
@@ -16,6 +17,7 @@ export class DevlogMapper {
       tags: entity.tags?.map((tag) => tag.tagName),
       fileIds: entity.files?.map((file) => file.fileId),
       isPublished: entity.isPublished,
+      comments,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
     });

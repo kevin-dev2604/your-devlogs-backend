@@ -5,6 +5,15 @@ export class CommentResponseDto {
   public readonly commentId!: number;
 
   @Expose()
+  public readonly userId!: number;
+
+  @Expose()
+  public readonly username!: string;
+
+  @Expose()
+  public readonly picture?: string;
+
+  @Expose()
   public readonly body?: string;
 
   @Expose()
