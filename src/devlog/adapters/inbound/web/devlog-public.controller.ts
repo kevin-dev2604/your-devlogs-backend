@@ -27,14 +27,14 @@ export class PublishedDevlogController {
 
   @Public()
   @ApiSecurity({}) // Swagger에서 인증 요구 표시 제거
-  @Get('/:devlogId')
+  @Get('/:publicId')
   @ApiOperation({ summary: '공개된 Devlog 조회', description: '공개된 Devlog를 id로 조회합니다.' })
   @ApiResponse({ status: 200, description: '조회 성공' })
   @ApiResponse({ status: 404, description: 'devlog 없음' })
   async readPublishedDevlog(
-    @Param('devlogId') devlogId: number
+    @Param('publicId') publicId: string
   ): Promise<ReadDevlogResDto> {
-    return await this.devlogUseCase.readDevlog(devlogId);
+    return await this.devlogUseCase.readPublicDevlog(publicId);
   }
 
   @Public()

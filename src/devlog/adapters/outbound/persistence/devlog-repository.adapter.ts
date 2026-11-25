@@ -46,6 +46,15 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
     return !entity ? undefined : DevlogMapper.toDomain(entity, comments);
   }
 
+  async findOneByPublicId(publicId: string): Promise<Devlog | undefined> {
+    const entity = await this.repository.findOne({
+      where: { publicId },
+      relations: { tags: true, files: true }
+    });
+    const comments: CommentResponseDto[] = entity ? await this.commentService.listComment(entity.devlogId) : [];
+    return !entity ? undefined : DevlogMapper.toDomain(entity, comments);
+  }
+
   async searchUserDevlog(params: SearchDevlogReqDto, userId: number): Promise<SearchDevlogResDto> {
     let queryBuilder = await this.repository.createQueryBuilder("d")
       .innerJoin("d.category", "c")
@@ -93,6 +102,7 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
     let queryBuilder = await this.repository.createQueryBuilder("d")
       .innerJoin("d.category", "c")
       .select("d.devlog_id", "devlogId")
+      .addSelect("d.public_id", "publicId")
       .addSelect("d.title", "title")
       .addSelect("d.sub_title", "subTitle")
       .addSelect("c.label", "categoryLabel")

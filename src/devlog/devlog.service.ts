@@ -61,15 +61,22 @@ export class DevlogService implements DevlogUseCase {
     await this.devlogRepositoryPort.delete(devlogId);
   }
 
-  async readDevlog(devlogId: number, userId?: number): Promise<ReadDevlogResDto> {
+  async readDevlog(devlogId: number, userId: number): Promise<ReadDevlogResDto> {
     const devlog = await this.devlogRepositoryPort.findOne(devlogId);
 
-    if (
-      !devlog
-      || (userId && devlog.userId !== userId)
-      || (!userId && !devlog.isPublished)
-    ) {
-      throw new NotFoundException(`Cannot find devlog having id ${devlog}`);
+    if (!devlog || devlog.userId !== userId) {
+      throw new NotFoundException(`Cannot find devlog having id ${devlogId}`);
+    }
+
+    const files = await this.fileInfoRepositoryPort.getFileInfoList(devlog.fileIds);
+    return ReadDevlogResDto.from(devlog, files);
+  }
+
+  async readPublicDevlog(publicId: string): Promise<ReadDevlogResDto> {
+    const devlog = await this.devlogRepositoryPort.findOneByPublicId(publicId);
+
+    if (!devlog || !devlog.isPublished) {
+      throw new NotFoundException(`Cannot find devlog having public id ${publicId}`);
     }
 
     const files = await this.fileInfoRepositoryPort.getFileInfoList(devlog.fileIds);

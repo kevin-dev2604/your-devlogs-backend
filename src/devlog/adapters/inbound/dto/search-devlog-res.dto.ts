@@ -5,6 +5,9 @@ export class SearchDevlogLine {
   public readonly devlogId!: number;
 
   @Expose()
+  public readonly publicId!: string;
+
+  @Expose()
   public readonly title!: string;
 
   @Expose()

@@ -13,7 +13,8 @@ export abstract class DevlogUseCase {
   abstract publishDevlog(userId: number, devlogId: number): Promise<void>;
   abstract cancelDevlog(userId: number, devlogId: number): Promise<void>;
   abstract searchDevlog(params: SearchDevlogReqDto, userId?: number): Promise<SearchDevlogResDto>;
-  abstract readDevlog(devlogId: number, userId?: number): Promise<ReadDevlogResDto>;
+  abstract readDevlog(devlogId: number, userId: number): Promise<ReadDevlogResDto>;
+  abstract readPublicDevlog(publicId: string): Promise<ReadDevlogResDto>;
 
   // RSS 캐싱 및 생성
   abstract feedDevlog(devlogId: number): Promise<string>;
