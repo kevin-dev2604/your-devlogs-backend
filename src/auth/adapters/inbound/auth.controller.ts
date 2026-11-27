@@ -8,12 +8,14 @@ import { GetUser } from "../../../common/decorators/user.decorator";
 import { GoogleOauthGuard } from "./guards/google-oauth.guard";
 import { GithubOauthGuard } from "./guards/github-oauth.guard";
 import { ApiOperation, ApiResponse, ApiSecurity, ApiTags } from "@nestjs/swagger";
+import { ConfigService } from "@nestjs/config";
 
 @ApiTags('회원가입 및 인증 API') // Swagger UI에서 그룹핑할 태그명
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly authUseCase: AuthUseCase,
+    private readonly configService: ConfigService,
   ) { }
 
   @Post('signup')
@@ -54,7 +56,7 @@ export class AuthController {
     const tokens = await this.authUseCase.signinOAuth(req.user, 'google');
 
     // 프론트엔드로 JWT(Access/Refresh) 토큰을 전달하며 리다이렉트
-    res.redirect(`http://localhost:3001/oauth-success?accessToken=${tokens.accessToken}&refreshToken=${tokens.refreshToken}`);
+    res.redirect(`${this.configService.get<string>('app.front.domain')}/oauth-success?accessToken=${tokens.accessToken}&refreshToken=${tokens.refreshToken}`);
   }
 
 
@@ -70,7 +72,7 @@ export class AuthController {
   async githubAuthRedirect(@Req() req, @Res() res) {
     const tokens = await this.authUseCase.signinOAuth(req.user, 'github');
 
-    res.redirect(`http://localhost:3001/oauth-success?accessToken=${tokens.accessToken}&refreshToken=${tokens.refreshToken}`);
+    res.redirect(`${this.configService.get<string>('app.front.domain')}/oauth-success?accessToken=${tokens.accessToken}&refreshToken=${tokens.refreshToken}`);
   }
 
   @ApiSecurity('refresh-token') // 🌟 여기는 'refresh-token' 자물쇠를 활성화합니다.

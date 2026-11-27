@@ -27,7 +27,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
       username: `${name?.givenName}${name?.middleName ? " " + name.middleName : ""}${name?.familyName ? " " + name.familyName : ""}`,
       email: emails![0].value,
       picture: photos![0].value,
-      // accessToken, // 필요 시 보관
+      accessToken, // 필요 시 보관
     };
 
     done(null, user);

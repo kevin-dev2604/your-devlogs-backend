@@ -57,12 +57,14 @@ cp .env.example .env
 # 4. DB / Redis 실행 (docker-compose.yml 필요)
 docker compose up -d
 
-# 5. 마이그레이션 실행
-npm run migration:run
-
-# 6. 개발 서버 실행
+# 5. 개발 서버 실행
 npm run start:dev
 ```
+
+<!-- 
+# 5. 마이그레이션 실행
+npm run migration:run
+ -->
 
 서버가 실행되면 아래 주소에서 확인할 수 있습니다.
 
@@ -107,8 +109,6 @@ npm run start:dev
 | `npm run start:prod` | 빌드 결과물 실행 |
 | `npm run test` | 단위 테스트 |
 | `npm run test:e2e` | E2E 테스트 |
-| `npm run migration:generate` | 마이그레이션 생성 |
-| `npm run migration:run` | 마이그레이션 실행 |
 
 <br />
 

@@ -5,7 +5,7 @@ export class CategoryResponseDto {
   public readonly categoryId!: number;
 
   @Expose()
-  public readonly parentCategoryId!: number;
+  public readonly parentCategoryId?: number;
 
   @Expose()
   public readonly label!: string;
