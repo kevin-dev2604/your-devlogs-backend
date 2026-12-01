@@ -13,6 +13,8 @@ import { DevlogFileEntity } from "./devlog-file.entity";
 import { CommentService } from "../../../../comment/comment.service";
 import { CommentResponseDto } from "../../../../comment/dto/comment-response.dto";
 
+const escapeLike = (s: string) => s.replace(/[!%_]/g, '!$&');
+
 @Injectable()
 export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
   constructor(
@@ -56,10 +58,9 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
   }
 
   async searchUserDevlog(params: SearchDevlogReqDto, userId: number): Promise<SearchDevlogResDto> {
-    const keyword = params.keyword?.toLowerCase();
-    let queryBuilder = await this.repository.createQueryBuilder("d")
-      .innerJoin("d.category", "c")
+    const queryBuilder = this.repository.createQueryBuilder("d")
       .innerJoin("d.user", "u")
+      .leftJoin("d.category", "c")
       .select("d.devlog_id", "devlogId")
       .addSelect("u.username", "username")
       .addSelect("u.picture", "picture")
@@ -79,32 +80,34 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
       .addSelect("d.updated_at", "updatedAt")
       .where("d.user_id = :userId", { userId });
 
-    if (keyword) {
+    const kw = params.keyword?.trim();
+    if (kw) {
+      const keyword = `%${escapeLike(kw)}%`;
       if (params.target === "TITLE") {
-        queryBuilder = await queryBuilder.andWhere(`d.title like '%${keyword}%'`);
+        queryBuilder.andWhere('d.title ILIKE :keyword ESCAPE \'!\'', { keyword });
       } else if (params.target === "SUBTITLE") {
-        queryBuilder = await queryBuilder.andWhere(`d.sub_title like '%${keyword}%'`);
+        queryBuilder.andWhere('d.sub_title ILIKE :keyword ESCAPE \'!\'', { keyword });
       } else if (params.target === "CONTENTS") {
-        queryBuilder = await queryBuilder.andWhere(`d.contents like '%${keyword}%'`);
+        queryBuilder.andWhere('d.contents ILIKE :keyword ESCAPE \'!\'', { keyword });
       } else if (params.target === "TAG") {
-        queryBuilder = await queryBuilder.andWhereExists(
+        queryBuilder.andWhereExists(
           this.tagRepository
             .createQueryBuilder('t')
             .where("t.devlog_id = d.devlog_id")
-            .andWhere(`t.tag_name like '%${keyword}%'`)
+            .andWhere("t.tag_name ILIKE :keyword ESCAPE \'!\'", { keyword })
         );
       } else if (params.target === "CATEGORY") {
-        queryBuilder = await queryBuilder.andWhere("c.label = :keyword", { keyword });
+        queryBuilder.andWhere("c.label ILIKE :keyword ESCAPE \'!\'", { keyword });
       }
     }
 
-    queryBuilder = await queryBuilder.orderBy("d.created_at", "DESC");
-
-    const totalPage = Math.ceil(await queryBuilder.getCount() / params.size);
+    const totalCnt = await queryBuilder.getCount();
+    const pageLength = Math.ceil(totalCnt / params.size);
 
     const searchList = await queryBuilder
-      .skip(params.size * (params.page - 1))
-      .take(params.size)
+      .orderBy("d.created_at", "DESC")
+      .offset(params.size * (params.page - 1))
+      .limit(params.size)
       .getRawMany();
 
     const searchResult = searchList.map(
@@ -114,14 +117,13 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
         { excludeExtraneousValues: true, }
       )
     );
-    return new SearchDevlogResDto(params.size, totalPage, params.page, searchResult);
+    return new SearchDevlogResDto(params.size, params.page, totalCnt, pageLength, searchResult);
   }
 
   async searchPublished(params: SearchDevlogReqDto): Promise<SearchDevlogResDto> {
-    const keyword = params.keyword?.toLowerCase();
-    let queryBuilder = await this.repository.createQueryBuilder("d")
-      .innerJoin("d.category", "c")
+    const queryBuilder = this.repository.createQueryBuilder("d")
       .innerJoin("d.user", "u")
+      .leftJoin("d.category", "c")
       .select("d.devlog_id", "devlogId")
       .addSelect("d.public_id", "publicId")
       .addSelect("u.username", "username")
@@ -141,32 +143,34 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
       .addSelect("d.updated_at", "updatedAt")
       .where("d.is_published = :isPublished", { isPublished: true });
 
-    if (keyword) {
+    const kw = params.keyword?.trim();
+    if (kw) {
+      const keyword = `%${escapeLike(kw)}%`;
       if (params.target === "TITLE") {
-        queryBuilder = await queryBuilder.andWhere(`d.title like '%${keyword}%'`);
+        queryBuilder.andWhere('d.title ILIKE :keyword ESCAPE \'!\'', { keyword });
       } else if (params.target === "SUBTITLE") {
-        queryBuilder = await queryBuilder.andWhere(`d.sub_title like '%${keyword}%'`);
+        queryBuilder.andWhere('d.sub_title ILIKE :keyword ESCAPE \'!\'', { keyword });
       } else if (params.target === "CONTENTS") {
-        queryBuilder = await queryBuilder.andWhere(`d.contents like '%${keyword}%'`);
+        queryBuilder.andWhere('d.contents ILIKE :keyword ESCAPE \'!\'', { keyword });
       } else if (params.target === "TAG") {
-        queryBuilder = await queryBuilder.andWhereExists(
+        queryBuilder.andWhereExists(
           this.tagRepository
             .createQueryBuilder('t')
             .where("t.devlog_id = d.devlog_id")
-            .andWhere(`t.tag_name like '%${keyword}%'`)
+            .andWhere("t.tag_name ILIKE :keyword ESCAPE \'!\'", { keyword })
         );
       } else if (params.target === "CATEGORY") {
-        queryBuilder = await queryBuilder.andWhere("c.label = :keyword", { keyword });
+        queryBuilder.andWhere("c.label ILIKE :keyword ESCAPE \'!\'", { keyword });
       }
     }
 
-    queryBuilder = await queryBuilder.orderBy("d.created_at", "DESC");
-
-    const totalPage = Math.ceil(await queryBuilder.getCount() / params.size);
+    const totalCnt = await queryBuilder.getCount();
+    const pageLength = Math.ceil(totalCnt / params.size);
 
     const searchList = await queryBuilder
-      .skip(params.size * (params.page - 1))
-      .take(params.size)
+      .orderBy("d.created_at", "DESC")
+      .offset(params.size * (params.page - 1))
+      .limit(params.size)
       .getRawMany();
 
     const searchResult = searchList.map(
@@ -176,7 +180,7 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
         { excludeExtraneousValues: true, }
       )
     );
-    return new SearchDevlogResDto(params.size, totalPage, params.page, searchResult);
+    return new SearchDevlogResDto(params.size, params.page, totalCnt, pageLength, searchResult);
   }
 
 }
