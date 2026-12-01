@@ -17,7 +17,7 @@ export abstract class DevlogUseCase {
   abstract readPublicDevlog(publicId: string): Promise<ReadDevlogResDto>;
 
   // RSS 캐싱 및 생성
-  abstract feedDevlog(devlogId: number): Promise<string>;
+  abstract feedDevlog(publicId: string): Promise<string>;
   // 태그 키워드 Top 10 집계
   abstract getTop10(): Promise<TagKeywordCounts[]>;
 

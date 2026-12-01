@@ -2,10 +2,15 @@ import { Expose, plainToInstance, Transform } from "class-transformer";
 import { Devlog } from "../../../domain/devlog.model";
 import { CommentResponseDto } from "../../../../comment/dto/comment-response.dto";
 import { FileDownloadInfoDto } from "../../../../storage/adapters/inbound/dto/file-download-info.dto";
+import { User } from "../../../../auth/domain/user.model";
 
 export class ReadDevlogResDto {
   @Expose()
   public readonly devlogId!: number;
+  @Expose()
+  public readonly username!: string;
+  @Expose()
+  public readonly picture?: string;
   @Expose()
   public readonly title!: string;
   @Expose()
@@ -30,9 +35,10 @@ export class ReadDevlogResDto {
   @Expose()
   public readonly isPublished?: boolean;
 
-  static from(devlog: Devlog, files?: FileDownloadInfoDto[]): ReadDevlogResDto {
-    console.log({ ...devlog });
-    return plainToInstance(ReadDevlogResDto, { ...devlog.toProps(), files }, {
+  static from(devlog: Devlog, user?: User, files?: FileDownloadInfoDto[]): ReadDevlogResDto {
+    const username = user?.usernameValue;
+    const picture = user?.pictureValue;
+    return plainToInstance(ReadDevlogResDto, { ...devlog.toProps(), username, picture, files }, {
       excludeExtraneousValues: true, // @Expose() 데코레이터가 있는 필드만 포함
     });
   }

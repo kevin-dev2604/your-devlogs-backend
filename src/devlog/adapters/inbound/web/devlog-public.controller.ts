@@ -39,16 +39,16 @@ export class PublishedDevlogController {
 
   @Public()
   @ApiSecurity({}) // Swagger에서 인증 요구 표시 제거
-  @Get('/:devlogId/rss.xml')
+  @Get('/:publicId/rss.xml')
   @Header('Content-Type', 'application/rss+xml; charset=utf-8')
   @Header('Cache-Control', 'public, max-age=3600')
   @ApiOperation({ summary: '공개된 Devlog의 RSS 피드 조회', description: '공개된 Devlog의 RSS 피드를 조회합니다.' })
   @ApiResponse({ status: 200, description: '조회 성공' })
   @ApiResponse({ status: 404, description: 'devlog 없음' })
   async rss(
-    @Param('devlogId') devlogId: number
+    @Param('publicId') publicId: string
   ): Promise<string> {
-    return await this.devlogUseCase.feedDevlog(devlogId);
+    return await this.devlogUseCase.feedDevlog(publicId);
   }
 
   @Public()

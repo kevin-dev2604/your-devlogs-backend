@@ -11,6 +11,7 @@ import { customAlphabet } from 'nanoid';
 import { DevlogStorePort } from "./ports/outbound/devlog-store.port";
 import { TagKeywordCounts } from "./adapters/inbound/dto/tag-keyword-counts.dto";
 import { FileInfoRepositoryPort } from "../storage/ports/outbound/file-info-repository.port";
+import { UserInfoRepositoryPort } from "../auth/ports/outbound/user-info-repository.port";
 
 @Injectable()
 export class DevlogService implements DevlogUseCase {
@@ -18,6 +19,7 @@ export class DevlogService implements DevlogUseCase {
     private readonly devlogRepositoryPort: DevlogRepositoryPort,
     private readonly devlogStorePort: DevlogStorePort,
     private readonly fileInfoRepositoryPort: FileInfoRepositoryPort,
+    private readonly userInfoRepositoryPort: UserInfoRepositoryPort,
   ) { }
 
   async createDevlog(userId: number, dto: CreateDevlogReqDto): Promise<number> {
@@ -69,7 +71,7 @@ export class DevlogService implements DevlogUseCase {
     }
 
     const files = await this.fileInfoRepositoryPort.getFileInfoList(devlog.fileIds);
-    return ReadDevlogResDto.from(devlog, files);
+    return ReadDevlogResDto.from(devlog, undefined, files);
   }
 
   async readPublicDevlog(publicId: string): Promise<ReadDevlogResDto> {
@@ -79,8 +81,9 @@ export class DevlogService implements DevlogUseCase {
       throw new NotFoundException(`Cannot find devlog having public id ${publicId}`);
     }
 
+    const user = await this.userInfoRepositoryPort.getUserInfoByUserId(devlog?.userId) || undefined;
     const files = await this.fileInfoRepositoryPort.getFileInfoList(devlog.fileIds);
-    return ReadDevlogResDto.from(devlog, files);
+    return ReadDevlogResDto.from(devlog, user, files);
   }
 
   async searchDevlog(params: SearchDevlogReqDto, userId?: number): Promise<SearchDevlogResDto> {
@@ -122,15 +125,16 @@ export class DevlogService implements DevlogUseCase {
     await this.devlogRepositoryPort.save(devlog);
   }
 
-  async feedDevlog(devlogId: number): Promise<string> {
-    const devlog = await this.devlogRepositoryPort.findOne(devlogId);
+  async feedDevlog(publicId: string): Promise<string> {
+    const devlog = await this.devlogRepositoryPort.findOneByPublicId(publicId);
 
     if (!devlog) {
-      throw new NotFoundException(`Cannot find devlog having id ${devlogId}`);
+      throw new NotFoundException(`Cannot find devlog having id ${publicId}`);
     } else if (!devlog.isPublished) {
-      throw new NotAcceptableException(`Devlog ${devlogId} is not public.`);
+      throw new NotAcceptableException(`Devlog ${publicId} is not public.`);
     }
 
+    const devlogId = devlog!.devlogId!;
     let feed = await this.devlogStorePort.readRssCache(devlogId);
 
     if (!feed) {
