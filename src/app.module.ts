@@ -11,6 +11,7 @@ import { DevlogModule } from './devlog/devlog.module';
 import { CategoryModule } from './category/category.module';
 import { CommentModule } from './comment/comment.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { HealthModule } from './common/health/health.module';
 
 @Module({
   imports: [
@@ -57,8 +58,9 @@ import { ScheduleModule } from '@nestjs/schedule';
     }),
     RedisModule,
     AuthModule,
-    UserModule, StorageModule, CategoryModule, DevlogModule, //CommentModule,
+    UserModule, StorageModule, CategoryModule, DevlogModule, CommentModule,
     ScheduleModule.forRoot(),
+    HealthModule,
   ],
 })
 export class AppModule { }
