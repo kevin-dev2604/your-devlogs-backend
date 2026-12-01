@@ -18,6 +18,6 @@ export class CategoryUpdateDto {
   public readonly depth?: number;
 
   @IsBoolean()
-  @IsOptional()
-  public readonly isUse?: boolean;
+  @IsNotEmpty()
+  public readonly isUse!: boolean;
 }

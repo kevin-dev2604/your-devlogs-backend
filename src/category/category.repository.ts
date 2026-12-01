@@ -12,8 +12,8 @@ export class CategoryRepository extends Repository<Category> {
   async createCategory(
     userId: number,
     label: string,
-    depth?: number,
-    isUse?: boolean,
+    depth = 1,
+    isUse: boolean,
     parent?: Category,
   ) {
     const category = await this.create({
@@ -31,8 +31,8 @@ export class CategoryRepository extends Repository<Category> {
   async updateCategory(
     categoryId: number,
     label: string,
-    depth?: number,
-    isUse?: boolean,
+    depth = 1,
+    isUse: boolean,
     parent?: Category,
   ) {
     await this.update(categoryId, {

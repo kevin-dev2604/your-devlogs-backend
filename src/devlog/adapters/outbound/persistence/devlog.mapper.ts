@@ -24,20 +24,20 @@ export class DevlogMapper {
   }
 
   static toEntity(devlog: Devlog): DevlogEntity {
-    const tags = this.toTagEntity(devlog);
-    const files = this.toFileEntity(devlog);
+    const tags = this.toTagEntity(devlog.devlogId!, devlog.tags);
+    const files = this.toFileEntity(devlog.devlogId!, devlog.fileIds);
     return Object.assign(new DevlogEntity(), { ...devlog.toProps(), tags, files });
   }
 
-  static toTagEntity(devlog: Devlog): DevlogTagEntity[] {
-    const devlogId = devlog.devlogId;
-    const { tags } = devlog;
+  static toTagEntity(devlogId: number, tags: string[]): DevlogTagEntity[] {
+    // const devlogId = devlog.devlogId;
+    // const { tags } = devlog;
     return tags.map((tagName) => Object.assign(new DevlogTagEntity(), { devlogId, tagName }));
   }
 
-  static toFileEntity(devlog: Devlog): DevlogFileEntity[] {
-    const devlogId = devlog.devlogId;
-    const { fileIds } = devlog;
+  static toFileEntity(devlogId: number, fileIds: number[]): DevlogFileEntity[] {
+    // const devlogId = devlog.devlogId;
+    // const { fileIds } = devlog;
     return fileIds.map((fileId) => Object.assign(new DevlogFileEntity(), { devlogId, fileId }));
   }
 }
