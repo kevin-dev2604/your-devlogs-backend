@@ -62,7 +62,15 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
       .addSelect("d.title", "title")
       .addSelect("d.sub_title", "subTitle")
       .addSelect("c.label", "categoryLabel")
-      .addSelect("d.tags", "tags")
+      // .addSelect("d.tags", "tags")
+      .addSelect(
+        (sub) =>
+          sub
+            .select(`COALESCE(json_agg(t.tag_name) FILTER (WHERE t.devlog_id IS NOT NULL), '[]')`)
+            .from(DevlogTagEntity, 't')
+            .where("t.devlogId = d.devlog_id"),
+        "tags"
+      )
       .addSelect("d.created_at", "createdAt")
       .addSelect("d.updated_at", "updatedAt")
       .where("d.user_id = :userId", { userId });
@@ -106,7 +114,15 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
       .addSelect("d.title", "title")
       .addSelect("d.sub_title", "subTitle")
       .addSelect("c.label", "categoryLabel")
-      .addSelect("d.tags", "tags")
+      // .addSelect("d.tags", "tags")
+      .addSelect(
+        (sub) =>
+          sub
+            .select(`COALESCE(json_agg(t.tag_name) FILTER (WHERE t.devlog_id IS NOT NULL), '[]')`)
+            .from(DevlogTagEntity, 't')
+            .where("t.devlog_id = d.devlog_id"),
+        "tags"
+      )
       .addSelect("d.created_at", "createdAt")
       .addSelect("d.updated_at", "updatedAt")
       .where("d.is_published = :isPublished", { isPublished: true });
