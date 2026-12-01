@@ -28,8 +28,8 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
 
   async save(devlog: Devlog): Promise<number> {
     const saved = await this.repository.save(DevlogMapper.toEntity(devlog));
-    await this.tagRepository.save(DevlogMapper.toTagEntity(saved.devlogId, devlog.tags));
-    await this.fileRepository.save(DevlogMapper.toFileEntity(saved.devlogId, devlog.fileIds));
+    // await this.tagRepository.save(DevlogMapper.toTagEntity(saved.devlogId, devlog.tags));
+    // await this.fileRepository.save(DevlogMapper.toFileEntity(saved.devlogId, devlog.fileIds));
     return saved.devlogId;
   }
 
