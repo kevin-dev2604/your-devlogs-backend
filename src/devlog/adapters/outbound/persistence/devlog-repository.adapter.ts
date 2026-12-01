@@ -56,6 +56,7 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
   }
 
   async searchUserDevlog(params: SearchDevlogReqDto, userId: number): Promise<SearchDevlogResDto> {
+    const keyword = params.keyword?.toLowerCase();
     let queryBuilder = await this.repository.createQueryBuilder("d")
       .innerJoin("d.category", "c")
       .innerJoin("d.user", "u")
@@ -78,22 +79,22 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
       .addSelect("d.updated_at", "updatedAt")
       .where("d.user_id = :userId", { userId });
 
-    if (params.keyword) {
+    if (keyword) {
       if (params.target === "TITLE") {
-        queryBuilder = await queryBuilder.andWhere(`d.title like '%${params.keyword}%'`);
+        queryBuilder = await queryBuilder.andWhere(`d.title like '%${keyword}%'`);
       } else if (params.target === "SUBTITLE") {
-        queryBuilder = await queryBuilder.andWhere(`d.sub_title like '%${params.keyword}%'`);
+        queryBuilder = await queryBuilder.andWhere(`d.sub_title like '%${keyword}%'`);
       } else if (params.target === "CONTENTS") {
-        queryBuilder = await queryBuilder.andWhere(`d.contents like '%${params.keyword}%'`);
+        queryBuilder = await queryBuilder.andWhere(`d.contents like '%${keyword}%'`);
       } else if (params.target === "TAG") {
         queryBuilder = await queryBuilder.andWhereExists(
           this.tagRepository
             .createQueryBuilder('t')
             .where("t.devlog_id = d.devlog_id")
-            .andWhere(`t.tag_name like '%${params.keyword}%'`)
+            .andWhere(`t.tag_name like '%${keyword}%'`)
         );
       } else if (params.target === "CATEGORY") {
-        queryBuilder = await queryBuilder.andWhere("c.label = :keyword", { keyword: params.keyword });
+        queryBuilder = await queryBuilder.andWhere("c.label = :keyword", { keyword });
       }
     }
 
@@ -117,6 +118,7 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
   }
 
   async searchPublished(params: SearchDevlogReqDto): Promise<SearchDevlogResDto> {
+    const keyword = params.keyword?.toLowerCase();
     let queryBuilder = await this.repository.createQueryBuilder("d")
       .innerJoin("d.category", "c")
       .innerJoin("d.user", "u")
@@ -139,22 +141,22 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
       .addSelect("d.updated_at", "updatedAt")
       .where("d.is_published = :isPublished", { isPublished: true });
 
-    if (params.keyword) {
+    if (keyword) {
       if (params.target === "TITLE") {
-        queryBuilder = await queryBuilder.andWhere(`d.title like '%${params.keyword}%'`);
+        queryBuilder = await queryBuilder.andWhere(`d.title like '%${keyword}%'`);
       } else if (params.target === "SUBTITLE") {
-        queryBuilder = await queryBuilder.andWhere(`d.sub_title like '%${params.keyword}%'`);
+        queryBuilder = await queryBuilder.andWhere(`d.sub_title like '%${keyword}%'`);
       } else if (params.target === "CONTENTS") {
-        queryBuilder = await queryBuilder.andWhere(`d.contents like '%${params.keyword}%'`);
+        queryBuilder = await queryBuilder.andWhere(`d.contents like '%${keyword}%'`);
       } else if (params.target === "TAG") {
         queryBuilder = await queryBuilder.andWhereExists(
           this.tagRepository
             .createQueryBuilder('t')
             .where("t.devlog_id = d.devlog_id")
-            .andWhere(`t.tag_name like '%${params.keyword}%'`)
+            .andWhere(`t.tag_name like '%${keyword}%'`)
         );
       } else if (params.target === "CATEGORY") {
-        queryBuilder = await queryBuilder.andWhere("c.label = :keyword", { keyword: params.keyword });
+        queryBuilder = await queryBuilder.andWhere("c.label = :keyword", { keyword });
       }
     }
 
