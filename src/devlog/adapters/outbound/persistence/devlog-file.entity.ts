@@ -9,7 +9,7 @@ export class DevlogFileEntity {
   @PrimaryColumn({ name: "file_id", type: 'bigint' })
   fileId!: number;
 
-  @ManyToOne(() => DevlogEntity, (devlog) => devlog.tags, { onDelete: 'CASCADE', orphanedRowAction: 'delete' })
+  @ManyToOne(() => DevlogEntity, (devlog) => devlog.files, { onDelete: 'CASCADE', orphanedRowAction: 'delete' })
   @JoinColumn({ name: 'devlog_id' })
   devlog!: DevlogEntity;
 
