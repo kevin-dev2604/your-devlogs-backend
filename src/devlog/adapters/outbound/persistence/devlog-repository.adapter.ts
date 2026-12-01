@@ -58,11 +58,13 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
   async searchUserDevlog(params: SearchDevlogReqDto, userId: number): Promise<SearchDevlogResDto> {
     let queryBuilder = await this.repository.createQueryBuilder("d")
       .innerJoin("d.category", "c")
+      .innerJoin("d.user", "u")
       .select("d.devlog_id", "devlogId")
+      .addSelect("u.username", "username")
+      .addSelect("u.picture", "picture")
       .addSelect("d.title", "title")
       .addSelect("d.sub_title", "subTitle")
       .addSelect("c.label", "categoryLabel")
-      // .addSelect("d.tags", "tags")
       .addSelect(
         (sub) =>
           sub
@@ -71,23 +73,31 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
             .where("t.devlogId = d.devlog_id"),
         "tags"
       )
+      .addSelect("d.is_published", "isPublished")
       .addSelect("d.created_at", "createdAt")
       .addSelect("d.updated_at", "updatedAt")
       .where("d.user_id = :userId", { userId });
 
     if (params.keyword) {
       if (params.target === "TITLE") {
-        queryBuilder = await queryBuilder.where(`d.title like '%${params.keyword}%'`);
+        queryBuilder = await queryBuilder.andWhere(`d.title like '%${params.keyword}%'`);
       } else if (params.target === "SUBTITLE") {
-        queryBuilder = await queryBuilder.where(`d.sub_title like '%${params.keyword}%'`);
+        queryBuilder = await queryBuilder.andWhere(`d.sub_title like '%${params.keyword}%'`);
       } else if (params.target === "CONTENTS") {
-        queryBuilder = await queryBuilder.where(`d.contents like '%${params.keyword}%'`);
+        queryBuilder = await queryBuilder.andWhere(`d.contents like '%${params.keyword}%'`);
       } else if (params.target === "TAG") {
-        queryBuilder = await queryBuilder.where(`d.tags like '%${params.keyword}%'`);
+        queryBuilder = await queryBuilder.andWhereExists(
+          this.tagRepository
+            .createQueryBuilder('t')
+            .where("t.devlog_id = d.devlog_id")
+            .andWhere(`t.tag_name like '%${params.keyword}%'`)
+        );
       } else if (params.target === "CATEGORY") {
-        queryBuilder = await queryBuilder.where("c.label = :keyword", { keyword: params.keyword });
+        queryBuilder = await queryBuilder.andWhere("c.label = :keyword", { keyword: params.keyword });
       }
     }
+
+    queryBuilder = await queryBuilder.orderBy("d.created_at", "DESC");
 
     const totalPage = Math.ceil(await queryBuilder.getCount() / params.size);
 
@@ -109,12 +119,14 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
   async searchPublished(params: SearchDevlogReqDto): Promise<SearchDevlogResDto> {
     let queryBuilder = await this.repository.createQueryBuilder("d")
       .innerJoin("d.category", "c")
+      .innerJoin("d.user", "u")
       .select("d.devlog_id", "devlogId")
       .addSelect("d.public_id", "publicId")
+      .addSelect("u.username", "username")
+      .addSelect("u.picture", "picture")
       .addSelect("d.title", "title")
       .addSelect("d.sub_title", "subTitle")
       .addSelect("c.label", "categoryLabel")
-      // .addSelect("d.tags", "tags")
       .addSelect(
         (sub) =>
           sub
@@ -129,17 +141,24 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
 
     if (params.keyword) {
       if (params.target === "TITLE") {
-        queryBuilder = await queryBuilder.where(`d.title like '%${params.keyword}%'`);
+        queryBuilder = await queryBuilder.andWhere(`d.title like '%${params.keyword}%'`);
       } else if (params.target === "SUBTITLE") {
-        queryBuilder = await queryBuilder.where(`d.sub_title like '%${params.keyword}%'`);
+        queryBuilder = await queryBuilder.andWhere(`d.sub_title like '%${params.keyword}%'`);
       } else if (params.target === "CONTENTS") {
-        queryBuilder = await queryBuilder.where(`d.contents like '%${params.keyword}%'`);
+        queryBuilder = await queryBuilder.andWhere(`d.contents like '%${params.keyword}%'`);
       } else if (params.target === "TAG") {
-        queryBuilder = await queryBuilder.where(`d.tags like '%${params.keyword}%'`);
+        queryBuilder = await queryBuilder.andWhereExists(
+          this.tagRepository
+            .createQueryBuilder('t')
+            .where("t.devlog_id = d.devlog_id")
+            .andWhere(`t.tag_name like '%${params.keyword}%'`)
+        );
       } else if (params.target === "CATEGORY") {
-        queryBuilder = await queryBuilder.where("c.label = :keyword", { keyword: params.keyword });
+        queryBuilder = await queryBuilder.andWhere("c.label = :keyword", { keyword: params.keyword });
       }
     }
+
+    queryBuilder = await queryBuilder.orderBy("d.created_at", "DESC");
 
     const totalPage = Math.ceil(await queryBuilder.getCount() / params.size);
 

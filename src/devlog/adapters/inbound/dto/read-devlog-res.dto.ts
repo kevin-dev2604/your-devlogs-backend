@@ -31,7 +31,8 @@ export class ReadDevlogResDto {
   public readonly isPublished?: boolean;
 
   static from(devlog: Devlog, files?: FileDownloadInfoDto[]): ReadDevlogResDto {
-    return plainToInstance(ReadDevlogResDto, { ...devlog, files }, {
+    console.log({ ...devlog });
+    return plainToInstance(ReadDevlogResDto, { ...devlog.toProps(), files }, {
       excludeExtraneousValues: true, // @Expose() 데코레이터가 있는 필드만 포함
     });
   }

@@ -8,6 +8,15 @@ export class SearchDevlogLine {
   public readonly publicId?: string;
 
   @Expose()
+  public readonly isPublished!: boolean;
+
+  @Expose()
+  public readonly username!: string;
+
+  @Expose()
+  public readonly picture?: string;
+
+  @Expose()
   public readonly title!: string;
 
   @Expose()
