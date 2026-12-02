@@ -138,9 +138,9 @@ export class AuthService implements AuthUseCase {
   }
 
   private async processSignIn(loginId: string, userId: number): Promise<TokenInfoDto> {
-    const user = await this.userRepositoryPort.getUserInfo(loginId);
-    if (user.deletedAt) {
-      await this.userRepositoryPort.reactivateUser(user);
+    const user = await this.userRepositoryPort.getUserInfoByUserId(userId);
+    if (user!.deletedAt) {
+      await this.userRepositoryPort.reactivateUser(user!);
     }
 
     const tokenInfo = await this.jwtPort.generateToken(userId);
