@@ -49,7 +49,7 @@ export class UserInfoRepositoryAdapter implements UserInfoRepositoryPort {
   }
 
   async getSocialUserInfo(email: string): Promise<User | null> {
-    return await this.findOne({ loginId: email, provider: Not('') });
+    return await this.findOne({ loginId: email, provider: Not(IsNull()) });
   }
 
   async getUserInfoByUserId(userId: number): Promise<User | null> {
