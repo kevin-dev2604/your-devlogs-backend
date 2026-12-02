@@ -44,10 +44,10 @@ export class DevlogEntity {
   @OneToMany(() => DevlogFileEntity, (devlogFiles) => devlogFiles.devlog, { cascade: ['insert', 'update'] })
   files?: DevlogFileEntity[];
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt!: Date;
 
 }

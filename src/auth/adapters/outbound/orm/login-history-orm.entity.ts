@@ -11,7 +11,7 @@ export class LoginHistoryEntity {
   @Column()
   isSuccess!: boolean;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 
   @Column()

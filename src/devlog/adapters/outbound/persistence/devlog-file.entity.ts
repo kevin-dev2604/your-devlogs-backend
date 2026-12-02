@@ -13,6 +13,7 @@ export class DevlogFileEntity {
   @JoinColumn({ name: 'devlog_id' })
   devlog!: DevlogEntity;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
+
 }

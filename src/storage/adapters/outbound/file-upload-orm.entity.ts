@@ -14,7 +14,7 @@ export class FileUploadEntity {
   @Column()
   fileStoragePath!: string;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt!: Date;
 
   @Column()
