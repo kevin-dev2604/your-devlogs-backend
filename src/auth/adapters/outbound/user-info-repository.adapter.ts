@@ -151,7 +151,7 @@ export class UserInfoRepositoryAdapter implements UserInfoRepositoryPort {
     let userInfoEntity;
 
     await this.dataSource.transaction(async (manager) => {
-      userInfoEntity = await manager.findOneBy(UserInfoEntity, where);
+      userInfoEntity = await manager.findOne(UserInfoEntity, { where, withDeleted: true });
     })
 
     if (userInfoEntity) {
