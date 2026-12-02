@@ -59,7 +59,16 @@ export class CommentService {
 
     return list.map(
       (comment) => plainToInstance(
-        CommentResponseDto, { ...comment, ...comment.user },
+        CommentResponseDto,
+        {
+          commentId: comment.commentId,
+          userId: comment.user.userId,
+          username: comment.user.username,
+          picture: comment.user.picture,
+          body: comment.body,
+          createdAt: comment.createdAt,
+          updatedAt: comment.updatedAt,
+        },
         { excludeExtraneousValues: true }
       )
     );

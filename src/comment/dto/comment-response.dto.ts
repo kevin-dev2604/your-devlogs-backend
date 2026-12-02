@@ -17,10 +17,16 @@ export class CommentResponseDto {
   public readonly body?: string;
 
   @Expose()
-  @Transform(({ value }) => value.toISOString()) // 날짜 포맷 변환 등
+  @Transform(
+    ({ value }) => (value ? new Date(value).toISOString() : value),
+    { toPlainOnly: true },
+  )
   public readonly createdAt!: Date;
 
   @Expose()
-  @Transform(({ value }) => value.toISOString()) // 날짜 포맷 변환 등
+  @Transform(
+    ({ value }) => (value ? new Date(value).toISOString() : value),
+    { toPlainOnly: true },
+  )
   public readonly updatedAt!: Date;
 }
