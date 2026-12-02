@@ -31,10 +31,6 @@ import { StorageModule } from '../storage/storage.module';
   controllers: [DevlogUserController, PublishedDevlogController],
   providers: [
     // =======================================================
-    // 0. Scheduling 영역 (Schedulers)
-    // =======================================================
-    DevlogScheduler,
-    // =======================================================
     // 1. Outbound 영역 (Driven Port & Adapter)
     // =======================================================
     // [실체 인스턴스] 실제 DB를 찌르는 어댑터 클래스를 먼저 등록합니다.
@@ -76,6 +72,11 @@ import { StorageModule } from '../storage/storage.module';
       useExisting: DevlogSchedulingService,
     },
     // [상황 B 지원] 공통/부모 유즈케이스 타입으로 주입받는 곳에도 '동일한' 서비스 인스턴스를 연결 (지금은 미사용)
+
+    // =======================================================
+    // 0. Scheduling 영역 (Schedulers)
+    // =======================================================
+    DevlogScheduler,
   ],
   exports: []
 })

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Req, Res, UseGuards, ValidationPipe } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Post, Req, Res, UseGuards, ValidationPipe } from "@nestjs/common";
 import { AuthUseCase } from "../../ports/inbound/auth.usecase";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { AuthCredentialDto } from "./dto/auth-credential.dto";
@@ -99,5 +99,17 @@ export class AuthController {
     @GetUser() user: { userId: number, refreshToken: string }
   ): Promise<void> {
     await this.authUseCase.logout(user.userId);
+  }
+
+  @ApiSecurity('refresh-token') // 🌟 여기는 'refresh-token' 자물쇠를 활성화합니다.
+  @UseGuards(JwtRefreshGuard)
+  @Delete('delete')
+  @ApiOperation({ summary: '회원탈퇴', description: '유저를 회원탈퇴 상태로 변경합니다. (30일 이내에 로그인 하면 계정 복구됨)' })
+  @ApiResponse({ status: 200, description: '성공' })
+  @ApiResponse({ status: 401, description: '유효하지 않은 Refresh Token' })
+  async delete(
+    @GetUser() user: { userId: number, refreshToken: string }
+  ): Promise<void> {
+    await this.authUseCase.deactivate(user.userId);
   }
 }

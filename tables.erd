@@ -127,12 +127,13 @@
           "Xwxc-6K_vNERVSV9wPJN5",
           "Kuqb8wj2wFO_OwLd_LIEZ",
           "nmCCjMnMdWRBySeK6JE5f",
+          "03hcchzqugblr91p115tiduim",
           "WA44DqbSGXSGLgWmCincK",
           "Il6nZELRTLr8p-761wzfD"
         ],
         "ui": {
-          "x": 213,
-          "y": 676
+          "x": 172,
+          "y": 671
         }
       },
       "_wjlV2tEjp9r7ZhsEMwhy": {
@@ -359,6 +360,14 @@
         "comment": "devlog pk",
         "dataType": "bigint",
         "options": 10
+      },
+      "03hcchzqugblr91p115tiduim": {
+        "id": "03hcchzqugblr91p115tiduim",
+        "tableId": "TSxgJgis4oLas_DOR3uz2",
+        "name": "deleted_at",
+        "comment": "deleted time",
+        "dataType": "timestamptz",
+        "options": 0
       },
       "AMQFOKRAFrPiejWTJMf1S": {
         "id": "AMQFOKRAFrPiejWTJMf1S",

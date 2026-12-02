@@ -7,5 +7,6 @@ export abstract class AuthUseCase {
   abstract signin(authCredentialDto: AuthCredentialDto): Promise<TokenInfoDto>;
   abstract signinOAuth(oauthUser: any, provider: string): Promise<TokenInfoDto>;
   abstract refresh(userId: number): Promise<TokenInfoDto>;
-  abstract logout(userId: number): Promise<void>; 
+  abstract logout(userId: number): Promise<void>;
+  abstract deactivate(userId: number): Promise<void>;
 }

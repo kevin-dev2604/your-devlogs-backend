@@ -6,6 +6,7 @@ interface UserProps {
   provider?: string;
   email?: string;
   picture?: string;
+  deletedAt?: Date;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -22,6 +23,7 @@ export class User {
 
   public readonly provider?: string;
 
+  public readonly deletedAt?: Date;
   public readonly createdAt?: Date;
   public readonly updatedAt?: Date;
 
@@ -33,6 +35,7 @@ export class User {
     this.provider = props.provider;
     this.email = props.email;
     this.picture = props.picture;
+    this.deletedAt = props.deletedAt;
     this.createdAt = props.createdAt;
     this.updatedAt = props.updatedAt;
   }

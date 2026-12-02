@@ -2,7 +2,7 @@ import { ConflictException, Injectable, InternalServerErrorException, NotFoundEx
 import { UserInfoRepositoryPort } from "../../ports/outbound/user-info-repository.port";
 import { User } from "../../domain/user.model";
 import { UserInfoEntity } from "./orm/user-info-orm.entity";
-import { DataSource, FindOperator, IsNull, Not, QueryFailedError } from "typeorm";
+import { And, DataSource, FindOperator, IsNull, LessThan, MoreThanOrEqual, Not, QueryFailedError } from "typeorm";
 
 @Injectable()
 export class UserInfoRepositoryAdapter implements UserInfoRepositoryPort {
@@ -68,6 +68,70 @@ export class UserInfoRepositoryAdapter implements UserInfoRepositoryPort {
             picture: user.pictureValue
           }
         );
+      });
+
+    } catch (error) {
+      console.error(error);
+
+      if (error instanceof QueryFailedError) {
+        if (error.driverError?.code === '23505' || (error as any).code === '23505') {
+          throw new ConflictException('Existing username');
+        } else {
+          throw new InternalServerErrorException();
+        }
+      }
+    }
+  }
+
+  async deactivateUser(user: User): Promise<void> {
+    try {
+      await this.dataSource.transaction(async (manager) => {
+        await manager.softDelete(UserInfoEntity, user.userId);
+      });
+
+    } catch (error) {
+      console.error(error);
+
+      if (error instanceof QueryFailedError) {
+        if (error.driverError?.code === '23505' || (error as any).code === '23505') {
+          throw new ConflictException('Existing username');
+        } else {
+          throw new InternalServerErrorException();
+        }
+      }
+    }
+  }
+
+  async reactivateUser(user: User): Promise<void> {
+    try {
+      await this.dataSource.transaction(async (manager) => {
+        await manager.restore(UserInfoEntity, user.userId);
+      });
+
+    } catch (error) {
+      console.error(error);
+
+      if (error instanceof QueryFailedError) {
+        if (error.driverError?.code === '23505' || (error as any).code === '23505') {
+          throw new ConflictException('Existing username');
+        } else {
+          throw new InternalServerErrorException();
+        }
+      }
+    }
+  }
+
+  async deleteAllDeactivatedUser(): Promise<void> {
+    try {
+      await this.dataSource.transaction(async (manager) => {
+        const targets = await manager.find(UserInfoEntity, {
+          where: {
+            deletedAt: And(Not(IsNull()), LessThan(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)))
+          },
+          withDeleted: true,
+        });
+
+        await manager.delete(UserInfoEntity, targets);
       });
 
     } catch (error) {

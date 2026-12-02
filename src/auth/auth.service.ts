@@ -111,6 +111,15 @@ export class AuthService implements AuthUseCase {
     await this.authRepositoryPort.removeRefreshToken(userId);
   }
 
+  async deactivate(userId: number): Promise<void> {
+    const user = await this.userRepositoryPort.getUserInfoByUserId(userId);
+
+    if (user && !user.deletedAt) {
+      await this.userRepositoryPort.deactivateUser(user);
+      await this.authRepositoryPort.removeRefreshToken(userId);
+    }
+  }
+
   private async encode(password: string): Promise<string> {
     const salt = await bcrypt.genSalt();
     const hashedPassword = await bcrypt.hash(password, salt);
@@ -129,6 +138,11 @@ export class AuthService implements AuthUseCase {
   }
 
   private async processSignIn(loginId: string, userId: number): Promise<TokenInfoDto> {
+    const user = await this.userRepositoryPort.getUserInfo(loginId);
+    if (user.deletedAt) {
+      await this.userRepositoryPort.reactivateUser(user);
+    }
+
     const tokenInfo = await this.jwtPort.generateToken(userId);
 
     await this.authRepositoryPort.saveRefreshToken(userId!, tokenInfo.refreshToken);

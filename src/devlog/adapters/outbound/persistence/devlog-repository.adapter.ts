@@ -4,7 +4,7 @@ import { Devlog } from "../../../domain/devlog.model";
 import { SearchDevlogReqDto } from "../../inbound/dto/search-devlog-req.dto";
 import { SearchDevlogLine, SearchDevlogResDto } from "../../inbound/dto/search-devlog-res.dto";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { IsNull, Repository } from "typeorm";
 import { plainToInstance } from "class-transformer";
 import { DevlogEntity } from "./devlog.entity";
 import { DevlogMapper } from "./devlog.mapper";
@@ -50,7 +50,10 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
 
   async findOneByPublicId(publicId: string): Promise<Devlog | undefined> {
     const entity = await this.repository.findOne({
-      where: { publicId },
+      where: {
+        publicId,
+        user: { deletedAt: IsNull() }
+      },
       relations: { tags: true, files: true }
     });
     const comments: CommentResponseDto[] = entity ? await this.commentService.listComment(entity.devlogId) : [];
@@ -141,7 +144,8 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
       )
       .addSelect("d.created_at", "createdAt")
       .addSelect("d.updated_at", "updatedAt")
-      .where("d.is_published = :isPublished", { isPublished: true });
+      .where("d.is_published = :isPublished", { isPublished: true })
+      .andWhere("u.deleted_at IS NULL");
 
     const kw = params.keyword?.trim();
     if (kw) {

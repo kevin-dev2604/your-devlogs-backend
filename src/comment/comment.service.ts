@@ -62,8 +62,8 @@ export class CommentService {
         {
           commentId: comment.commentId,
           userId: comment.userId,
-          username: comment.user.username,
-          picture: comment.user.picture,
+          username: !comment.user.deletedAt ? comment.user.username : '(탈퇴한 사용자)',
+          picture: !comment.user.deletedAt ? comment.user.picture : undefined,
           body: comment.body,
           createdAt: comment.createdAt,
           updatedAt: comment.updatedAt,

@@ -77,6 +77,8 @@ npm run migration:run
 
 | 이름 | 설명 | 예시 |
 |---|---|---|
+| `APP_BACKEND_DOMAIN` | 백엔드 서버 도메인 | (접근 가능한 도메인의 URL 붙여넣기) |
+| `APP_FRONTEND_DOMAIN` | 프론트엔드 서버 도메인 | (외부 노출되는 도메인의 URL 붙여넣기) |
 | `DOCKER_DB_HOST` | 개발 docker DB 호스트 | (도커 컨테이너 이름으로 직접 설정) |
 | `DOCKER_DB_PORT` | 개발 docker DB 포트 | `5432` |
 | `DOCKER_DB_USERNAME` | 개발 docker DB 사용자 | `yourdevlog` |

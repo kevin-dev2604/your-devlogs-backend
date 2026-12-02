@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, DeleteDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { Category } from "../../../../category/category.entity";
 
 @Entity('user_info')
@@ -23,6 +23,9 @@ export class UserInfoEntity {
 
   @Column({ nullable: true })
   picture?: string;
+
+  @DeleteDateColumn()
+  deletedAt?: Date;
 
   @CreateDateColumn()
   createdAt!: Date;
