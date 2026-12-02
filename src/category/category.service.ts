@@ -20,7 +20,6 @@ export class CategoryService {
       parent = await this.categoryRepository.findById(parentCategoryId!);
 
       if (!parent) {
-        console.log('not found parent');
         throw new NotFoundException(`Parent Category with id ${parentCategoryId} is not found`);
       }
     }

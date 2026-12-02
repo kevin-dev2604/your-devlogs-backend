@@ -39,8 +39,8 @@ export class SearchDevlogResDto {
   constructor(
     public readonly size: number,
     public readonly page: number,
-    public readonly total: number,
-    public readonly length: number,
+    public readonly totalElements: number,
+    public readonly totalPages: number,
     public readonly list: SearchDevlogLine[],
   ) { }
 }

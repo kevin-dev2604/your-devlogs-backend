@@ -101,8 +101,8 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
       }
     }
 
-    const totalCnt = await queryBuilder.getCount();
-    const pageLength = Math.ceil(totalCnt / params.size);
+    const totalElements = await queryBuilder.getCount();
+    const totalPages = Math.ceil(totalElements / params.size);
 
     const searchList = await queryBuilder
       .orderBy("d.created_at", "DESC")
@@ -117,7 +117,7 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
         { excludeExtraneousValues: true, }
       )
     );
-    return new SearchDevlogResDto(params.size, params.page, totalCnt, pageLength, searchResult);
+    return new SearchDevlogResDto(params.size, params.page, totalElements, totalPages, searchResult);
   }
 
   async searchPublished(params: SearchDevlogReqDto): Promise<SearchDevlogResDto> {
@@ -164,8 +164,8 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
       }
     }
 
-    const totalCnt = await queryBuilder.getCount();
-    const pageLength = Math.ceil(totalCnt / params.size);
+    const totalElements = await queryBuilder.getCount();
+    const totalPages = Math.ceil(totalElements / params.size);
 
     const searchList = await queryBuilder
       .orderBy("d.created_at", "DESC")
@@ -180,7 +180,7 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
         { excludeExtraneousValues: true, }
       )
     );
-    return new SearchDevlogResDto(params.size, params.page, totalCnt, pageLength, searchResult);
+    return new SearchDevlogResDto(params.size, params.page, totalElements, totalPages, searchResult);
   }
 
 }
