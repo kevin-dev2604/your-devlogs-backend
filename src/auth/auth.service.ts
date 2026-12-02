@@ -62,7 +62,7 @@ export class AuthService implements AuthUseCase {
     const { email, username, picture } = oauthUser;
 
     // 1. 기존에 가입된 소셜 유저가 있는지 이메일과 공급자 등록여부로 조회
-    let user: User | null = await this.userRepositoryPort.getSocialUserInfo(email);
+    let user: User | null = await this.userRepositoryPort.getSocialUserInfo(email, provider);
 
     if (!user) {
       // 2. 없다면 신규 소셜 유저로 가입 처리
@@ -77,7 +77,7 @@ export class AuthService implements AuthUseCase {
       const newUser: User = new User(signupOauthProps);
       await this.userRepositoryPort.createUser(newUser);
 
-      user = await this.userRepositoryPort.getSocialUserInfo(email);
+      user = await this.userRepositoryPort.getSocialUserInfo(email, provider);
 
     } else {
       // 2. 존재하는데, 방금 로그인 시도한 소셜(currentProvider)과 기존 가입 소셜(provider)이 다른 경우!

@@ -48,8 +48,8 @@ export class UserInfoRepositoryAdapter implements UserInfoRepositoryPort {
     return user!;
   }
 
-  async getSocialUserInfo(email: string): Promise<User | null> {
-    return await this.findOne({ loginId: email, provider: Not(IsNull()) });
+  async getSocialUserInfo(email: string, provider: string): Promise<User | null> {
+    return await this.findOne({ loginId: email, provider });
   }
 
   async getUserInfoByUserId(userId: number): Promise<User | null> {
@@ -148,28 +148,24 @@ export class UserInfoRepositoryAdapter implements UserInfoRepositoryPort {
   }
 
   private async findOne(where: any): Promise<User | null> {
-    let userInfoEntity;
+    const entity = await this.dataSource.manager.findOne(UserInfoEntity, {
+      where,
+      withDeleted: true
+    });
 
-    await this.dataSource.transaction(async (manager) => {
-      userInfoEntity = await manager.findOne(UserInfoEntity, { where, withDeleted: true });
-    })
+    if (!entity) return null;
 
-    if (userInfoEntity) {
-      return new User({
-        userId: userInfoEntity!.userId,
-        loginId: userInfoEntity!.loginId,
-        loginPw: userInfoEntity!.loginPw,
-        username: userInfoEntity!.username,
-        provider: userInfoEntity!.provider,
-        email: userInfoEntity!.email,
-        picture: userInfoEntity!.picture,
-        createdAt: userInfoEntity!.createdAt,
-        updatedAt: userInfoEntity!.updatedAt
-      });
-
-    } else {
-      return null;
-    }
+    return new User({
+      userId: entity!.userId,
+      loginId: entity!.loginId,
+      loginPw: entity!.loginPw,
+      username: entity!.username,
+      provider: entity!.provider,
+      email: entity!.email,
+      picture: entity!.picture,
+      createdAt: entity!.createdAt,
+      updatedAt: entity!.updatedAt
+    });
   }
 
 }
