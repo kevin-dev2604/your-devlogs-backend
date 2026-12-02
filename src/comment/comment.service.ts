@@ -4,7 +4,6 @@ import { CommentCreateDto } from "./dto/comment-create.dto";
 import { CommentUpdateDto } from "./dto/comment-update.dto";
 import { plainToInstance } from "class-transformer";
 import { CommentResponseDto } from "./dto/comment-response.dto";
-import { UserInfoEntity } from "../auth/adapters/outbound/orm/user-info-orm.entity";
 
 @Injectable()
 export class CommentService {
@@ -62,7 +61,7 @@ export class CommentService {
         CommentResponseDto,
         {
           commentId: comment.commentId,
-          userId: comment.user.userId,
+          userId: comment.userId,
           username: comment.user.username,
           picture: comment.user.picture,
           body: comment.body,

@@ -44,7 +44,7 @@ export class CommentRepository extends Repository<Comment> {
     return await this.find({
       where: { devlogId },
       order: { createdAt: 'ASC' },
-      relations: { devlog: false }
+      relations: { devlog: false, user: true }
     })
   }
 }
