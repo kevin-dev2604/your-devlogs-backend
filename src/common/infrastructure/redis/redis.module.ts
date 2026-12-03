@@ -12,7 +12,7 @@ export const REDIS_CLIENT = 'REDIS_CLIENT';
       useFactory: (configService: ConfigService) => {
         const stage = process.env.NODE_ENV || 'local';
 
-        if (stage === 'production') {
+        if (stage !== 'local') {
           const redisUrl = configService.get<string>('redis.url');
 
           if (!redisUrl) {
