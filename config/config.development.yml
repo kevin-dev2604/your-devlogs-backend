@@ -1,25 +1,23 @@
 server:
-  port: 4000
+  port: 10000
 
 app:
-  domain: 'http://localhost:4000'
+  domain: ${APP_BACKEND_DOMAIN}
   front:
-    domain: 'http://localhost:3000'
+    domain: ${APP_FRONTEND_DOMAIN}
 
 db:
   type: 'postgres'
-  host: ${DOCKER_DB_HOST}
-  port: ${DOCKER_DB_PORT}
-  username: ${DOCKER_DB_USERNAME}
-  password: ${DOCKER_DB_PASSWORD}
-  database: ${DOCKER_DB_NAME}
-  logging: false
-  # synchronize: true
+  host: ${SUPABASE_DB_HOST}
+  port: ${SUPABASE_DB_PORT}
+  username: ${SUPABASE_DB_USERNAME}
+  password: ${SUPABASE_DB_PASSWORD}
+  database: ${SUPABASE_DB_NAME}
+  logging: true
+  synchronize: true
 
 redis:
-  host: ${DOCKER_REDIS_HOST}
-  port: ${DOCKER_REDIS_PORT}
-  db: 
+  url: ${UPSTASH_REDIS_URL}
 
 jwt:
   accessSecret: 'P%%3KRbzVKvNH-il'
@@ -39,5 +37,6 @@ supabase:
   url: ${SUPABASE_URL}
   secretKey: ${SUPABASE_SECRET_KEY}
   storage:
+    mediaBucket: 'media-dev'
     uploadBucket: 'uploads-dev'
     expiresIn: 60

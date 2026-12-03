@@ -42,5 +42,6 @@ supabase:
   url: ${SUPABASE_URL}
   secretKey: ${SUPABASE_SECRET_KEY}
   storage:
+    mediaBucket: 'media-dev'
     uploadBucket: 'uploads-dev'
     expiresIn: 60

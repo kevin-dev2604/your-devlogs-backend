@@ -13,7 +13,7 @@ db:
   username: ${SUPABASE_DB_USERNAME}
   password: ${SUPABASE_DB_PASSWORD}
   database: ${SUPABASE_DB_NAME}
-  logging: true
+  logging: false
   synchronize: false
 
 redis:
@@ -37,5 +37,6 @@ supabase:
   url: ${SUPABASE_URL}
   secretKey: ${SUPABASE_SECRET_KEY}
   storage:
+    mediaBucket: 'media'
     uploadBucket: 'uploads'
     expiresIn: 60

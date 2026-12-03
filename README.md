@@ -106,8 +106,8 @@ npm run migration:run
 
 | 명령어 | 설명 |
 |---|---|
-| `npm run start:dev` | 개발 서버 (watch 모드) |
 | `npm run build` | 프로덕션 빌드 |
+| `npm run start:dev` | 개발 서버 (watch 모드) |
 | `npm run start:prod` | 빌드 결과물 실행 |
 | `npm run test` | 단위 테스트 |
 | `npm run test:e2e` | E2E 테스트 |
@@ -126,6 +126,7 @@ Swagger에서 전체 API를 확인하고 직접 호출해 볼 수 있습니다. 
 | POST | `/auth/signin` | 로그인 | X |
 | POST | `/auth/refresh` | 토큰 재발급 | O |
 | POST | `/auth/logout` | 로그아웃 | O |
+| DELETE | `/auth/delete` | 회원탈퇴 | O |
 | GET | `/auth/signin/google` | Google 로그인 | X |
 | GET | `/auth/signin/google/callback` | Google 로그인 (콜백) | X |
 | GET | `/auth/signin/github` | Github 로그인 | X |
@@ -135,11 +136,13 @@ Swagger에서 전체 API를 확인하고 직접 호출해 볼 수 있습니다. 
 | POST | `/user/password` | 내 패스워드 수정 | O |
 | POST | `/storage/file/uploadUrl` | 파일 업로드 경로 요청 | O |
 | GET | `/storage/file/:fileId/downloadUrl` | 파일 다운로드 경로 요청 | O |
+| POST | `/storage/media` | 이미지 및 public 미디어 업로드 | O |
 | GET | `/category/trees` | 카테고리 트리 조회 | O |
 | GET | `/category/:id` | 카테고리 단건 정보 조회 | O |
 | POST | `/category/create` | 카테고리 생성 | O |
 | POST | `/category/modify` | 카테고리 수정 | O |
 | DELETE | `/category/:id` | 카테고리 삭제 | O |
+| GET | `/devlog/dashboard` | Devlog 대시보드 데이터 조회 | O |
 | GET | `/devlog/search/mine` | 내 Devlog 검색 | O |
 | GET | `/devlog/:id` | 내 Devlog 조회 | O |
 | POST | `/devlog/create` | Devlog 생성 | O |
@@ -156,6 +159,8 @@ Swagger에서 전체 API를 확인하고 직접 호출해 볼 수 있습니다. 
 | DELETE | `/comment/:id` | 댓글 삭제 | O |
 | GET | `/comment/:id` | 댓글 단건 조회 | X |
 | GET | `/comment/devlog/:id` | Devlog의 댓글 전체 조회 | X |
+| GET | `/health/live` | Health Check (Process) | X |
+| GET | `/health/ready` | Health Check (DB & Cache 등) | X |
 
 <br />
 
@@ -179,7 +184,7 @@ src
 │   ├── decorators        # 공통 데코레이터
 │   ├── infrastructure    # 인프라 접근 모듈
 │   └── strategies        # 각종 Strategy 관련
-├── storage               # 첨부파일 모듈
+├── storage               # 첨부파일 및 public media 모듈
 ├── auth                  # 인증 / 인가 모듈
 ├── user                  # 사용자 정보 모듈
 ├── category              # 카테고리 관리 모듈

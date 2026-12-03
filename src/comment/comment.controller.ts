@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, UseGuards, ValidationPipe } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiSecurity, ApiTags } from "@nestjs/swagger";
 import { CommentService } from "./comment.service";
 import { JwtAccessGuard } from "../auth/adapters/inbound/guards/jwt-access.guard";
@@ -23,7 +23,7 @@ export class CommentController {
   @ApiResponse({ status: 401, description: '유효하지 않은 유저 토큰' })
   async createComment(
     @GetUser() user: { userId: number },
-    @Body() createDto: CommentCreateDto
+    @Body(ValidationPipe) createDto: CommentCreateDto
   ): Promise<void> {
     await this.commentService.createComment(user.userId, createDto);
   }
@@ -37,7 +37,7 @@ export class CommentController {
   @ApiResponse({ status: 404, description: 'comment 없음' })
   async updateComment(
     @GetUser() user: { userId: number },
-    @Body() updateDto: CommentUpdateDto
+    @Body(ValidationPipe) updateDto: CommentUpdateDto
   ): Promise<void> {
     await this.commentService.updateComment(user.userId, updateDto);
   }
@@ -51,7 +51,7 @@ export class CommentController {
   @ApiResponse({ status: 404, description: 'comment 없음' })
   async deleteComment(
     @GetUser() user: { userId: number },
-    @Param('id') commentId: number
+    @Param('id', ParseIntPipe) commentId: number
   ): Promise<void> {
     await this.commentService.deleteComment(user.userId, commentId);
   }
@@ -62,7 +62,7 @@ export class CommentController {
   @ApiOperation({ summary: 'Comment 단건 조회', description: 'devlog의 댓글을 id로 조회합니다.' })
   @ApiResponse({ status: 200, description: '성공' })
   @ApiResponse({ status: 404, description: 'comment 없음' })
-  async getComment(@Param('id') commentId: number): Promise<CommentResponseDto> {
+  async getComment(@Param('id', ParseIntPipe) commentId: number): Promise<CommentResponseDto> {
     return await this.commentService.findComment(commentId);
   }
 
@@ -71,7 +71,7 @@ export class CommentController {
   @ApiSecurity({}) // Swagger에서 인증 요구 표시 제거
   @ApiOperation({ summary: 'devlog의 Comment 전체 조회', description: 'devlog의 댓글을 전부 조회합니다.' })
   @ApiResponse({ status: 200, description: '성공' })
-  async listDevlogComment(@Param('id') devlogId: number): Promise<CommentResponseDto[]> {
+  async listDevlogComment(@Param('id', ParseIntPipe) devlogId: number): Promise<CommentResponseDto[]> {
     return await this.commentService.listComment(devlogId);
   }
 

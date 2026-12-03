@@ -31,6 +31,8 @@ export class ReadDevlogResDto {
   @Expose()
   public readonly files?: FileDownloadInfoDto[];
   @Expose()
+  public readonly readCnt!: number;
+  @Expose()
   public readonly comments?: CommentResponseDto[];
   @Expose()
   public readonly isPublished?: boolean;

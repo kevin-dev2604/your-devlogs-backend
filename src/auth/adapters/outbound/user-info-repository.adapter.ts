@@ -124,14 +124,9 @@ export class UserInfoRepositoryAdapter implements UserInfoRepositoryPort {
   async deleteAllDeactivatedUser(): Promise<void> {
     try {
       await this.dataSource.transaction(async (manager) => {
-        const targets = await manager.find(UserInfoEntity, {
-          where: {
-            deletedAt: And(Not(IsNull()), LessThan(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)))
-          },
-          withDeleted: true,
+        const targets = await manager.delete(UserInfoEntity, {
+          deletedAt: And(Not(IsNull()), LessThan(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000))),
         });
-
-        await manager.delete(UserInfoEntity, targets);
       });
 
     } catch (error) {

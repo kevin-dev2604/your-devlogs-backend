@@ -26,7 +26,7 @@ export class Category {
   @Column()
   label!: string;
 
-  @Column()
+  @Column({ default: 1 })
   depth!: number;
 
   @Column()

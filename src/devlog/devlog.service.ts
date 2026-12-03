@@ -5,7 +5,7 @@ import { CreateDevlogReqDto } from "./adapters/inbound/dto/create-devlog-req.dto
 import { UpdateDevlogReqDto } from "./adapters/inbound/dto/update-devlog-req.dto";
 import { ReadDevlogResDto } from "./adapters/inbound/dto/read-devlog-res.dto";
 import { SearchDevlogReqDto } from "./adapters/inbound/dto/search-devlog-req.dto";
-import { SearchDevlogResDto } from "./adapters/inbound/dto/search-devlog-res.dto";
+import { SearchDevlogLine, SearchDevlogResDto } from "./adapters/inbound/dto/search-devlog-res.dto";
 import { Devlog } from "./domain/devlog.model";
 import { customAlphabet } from 'nanoid';
 import { DevlogStorePort } from "./ports/outbound/devlog-store.port";
@@ -147,6 +147,18 @@ export class DevlogService implements DevlogUseCase {
 
   async getTop10(): Promise<TagKeywordCounts[]> {
     return await this.devlogStorePort.findTop(24, 10);
+  }
+
+  async findRecentDevlogs(userId: number): Promise<SearchDevlogLine[]> {
+    return await this.devlogRepositoryPort.findRecentDevlogs(userId);
+  }
+
+  async findHavingMostCommentsDevlogs(userId: number): Promise<SearchDevlogLine[]> {
+    return await this.devlogRepositoryPort.findHavingMostCommentsDevlogs(userId);
+  }
+
+  async findMostReadDevlogs(userId: number): Promise<SearchDevlogLine[]> {
+    return await this.devlogRepositoryPort.findMostReadDevlogs(userId);
   }
 
 }

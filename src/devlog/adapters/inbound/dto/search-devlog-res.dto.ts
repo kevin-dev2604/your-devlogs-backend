@@ -29,6 +29,9 @@ export class SearchDevlogLine {
   public readonly tags?: string[];
 
   @Expose()
+  public readonly readCnt!: number;
+
+  @Expose()
   public readonly createdAt!: Date;
 
   @Expose()

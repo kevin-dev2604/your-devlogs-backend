@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Query, UseGuards, ValidationPipe } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { DevlogUseCase } from "../../../ports/inbound/devlog.usecase";
 import { JwtAccessGuard } from "../../../../auth/adapters/inbound/guards/jwt-access.guard";
@@ -24,7 +24,7 @@ export class DevlogUserController {
   @ApiResponse({ status: 401, description: '유효하지 않은 유저 토큰' })
   async searchUserDevlog(
     @GetUser() user: { userId: number },
-    @Query() searchDto: SearchDevlogReqDto
+    @Query(ValidationPipe) searchDto: SearchDevlogReqDto
   ): Promise<SearchDevlogResDto> {
     return await this.devlogUseCase.searchDevlog(searchDto, user.userId!);
   }
@@ -36,7 +36,7 @@ export class DevlogUserController {
   @ApiResponse({ status: 404, description: 'devlog 없음' })
   async readDevlog(
     @GetUser() user: { userId: number },
-    @Param('devlogId') devlogId: number
+    @Param('devlogId', ParseIntPipe) devlogId: number
   ): Promise<ReadDevlogResDto> {
     return await this.devlogUseCase.readDevlog(devlogId, user.userId!);
   }
@@ -48,7 +48,7 @@ export class DevlogUserController {
   @ApiResponse({ status: 401, description: '유효하지 않은 유저 토큰' })
   async createDevlog(
     @GetUser() user: { userId: number },
-    @Body() createDto: CreateDevlogReqDto
+    @Body(ValidationPipe) createDto: CreateDevlogReqDto
   ): Promise<number> {
     return await this.devlogUseCase.createDevlog(user.userId, createDto);
   }
@@ -62,8 +62,8 @@ export class DevlogUserController {
   @ApiResponse({ status: 404, description: 'devlog 없음' })
   async updateDevlog(
     @GetUser() user: { userId: number },
-    @Param('devlogId') devlogId: number,
-    @Body() updateDto: UpdateDevlogReqDto
+    @Param('devlogId', ParseIntPipe) devlogId: number,
+    @Body(ValidationPipe) updateDto: UpdateDevlogReqDto
   ): Promise<void> {
     await this.devlogUseCase.updateDevlog(user.userId, devlogId, updateDto);
   }
@@ -78,7 +78,7 @@ export class DevlogUserController {
   @ApiResponse({ status: 409, description: '공개된 devlog를 삭제' })
   async deleteDevlog(
     @GetUser() user: { userId: number },
-    @Param('devlogId') devlogId: number
+    @Param('devlogId', ParseIntPipe) devlogId: number
   ): Promise<void> {
     await this.devlogUseCase.deleteDevlog(user.userId, devlogId);
   }
@@ -93,7 +93,7 @@ export class DevlogUserController {
   @ApiResponse({ status: 412, description: '이미 발행된 devlog' })
   async publishDevlog(
     @GetUser() user: { userId: number },
-    @Param('devlogId') devlogId: number
+    @Param('devlogId', ParseIntPipe) devlogId: number
   ): Promise<void> {
     await this.devlogUseCase.publishDevlog(user.userId, devlogId);
   }
@@ -108,13 +108,9 @@ export class DevlogUserController {
   @ApiResponse({ status: 412, description: '발행되지 않은 devlog' })
   async cancelDevlog(
     @GetUser() user: { userId: number },
-    @Param('devlogId') devlogId: number
+    @Param('devlogId', ParseIntPipe) devlogId: number
   ): Promise<void> {
     await this.devlogUseCase.cancelDevlog(user.userId, devlogId);
   }
-
-
-
-
 
 }

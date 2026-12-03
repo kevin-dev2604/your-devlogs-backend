@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Post, UseGuards, ValidationPipe } from "@nestjs/common";
 import { UserUseCase } from "../../ports/inbound/user.usecase";
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { GetUser } from "../../../common/decorators/user.decorator";
@@ -33,7 +33,7 @@ export class UserController {
   @ApiResponse({ status: 404, description: '유효하지 않은 유저 토큰' })
   async updateUserProfile(
     @GetUser() user: { userId: number },
-    @Body() updateUserProfileDto: UpdateUserProfileDto
+    @Body(ValidationPipe) updateUserProfileDto: UpdateUserProfileDto
   ): Promise<void> {
     await this.userUseCase.updateUserProfile(user.userId, updateUserProfileDto);
   }
@@ -48,7 +48,7 @@ export class UserController {
   @ApiResponse({ status: 409, description: '기존 패스워드 재입력 경고' })
   async updatePassword(
     @GetUser() user: { userId: number },
-    @Body() updatePasswordDto: UpdatePasswordDto
+    @Body(ValidationPipe) updatePasswordDto: UpdatePasswordDto
   ): Promise<void> {
     await this.userUseCase.updatePassword(user.userId, updatePasswordDto);
   }

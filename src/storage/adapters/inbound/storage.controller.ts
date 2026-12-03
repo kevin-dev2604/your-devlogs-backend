@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, ParseIntPipe, Post, UseGuards, ValidationPipe } from "@nestjs/common";
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiSecurity, ApiTags } from "@nestjs/swagger";
 import { StorageUseCase } from "../../ports/inbound/storage.usecase";
 import { JwtAccessGuard } from "../../../auth/adapters/inbound/guards/jwt-access.guard";
@@ -22,7 +22,7 @@ export class StorageController {
   @ApiResponse({ status: 401, description: '유효하지 않은 유저 토큰' })
   async uploadUrl(
     @GetUser() user: { userId: number },
-    @Body() uploadFileInfoDto: UploadFileInfoDto
+    @Body(ValidationPipe) uploadFileInfoDto: UploadFileInfoDto
   ): Promise<UploadUrlInfo> {
     const { path, fileSize } = uploadFileInfoDto;
     return this.storageUseCase.generateUploadUrl(user.userId, path, fileSize);

@@ -1,6 +1,6 @@
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { CategoryService } from "./category.service";
-import { Body, Controller, Delete, Get, Param, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, UseGuards, ValidationPipe } from "@nestjs/common";
 import { JwtAccessGuard } from "../auth/adapters/inbound/guards/jwt-access.guard";
 import { GetUser } from "../common/decorators/user.decorator";
 import { CategoryResponseDto } from "./dto/category-response.dto";
@@ -36,7 +36,7 @@ export class CategoryController {
   @ApiResponse({ status: 404, description: 'category 없음' })
   async getCategory(
     @GetUser() user: { userId: number },
-    @Param('id') categoryId: number
+    @Param('id', ParseIntPipe) categoryId: number
   ): Promise<CategoryResponseDto> {
     return await this.categoryService.getCategory(user.userId, categoryId);
   }
@@ -49,7 +49,7 @@ export class CategoryController {
   @ApiResponse({ status: 412, description: 'label 미입력' })
   async createCategory(
     @GetUser() user: { userId: number },
-    @Body() createDto: CategoryCreateDto
+    @Body(ValidationPipe) createDto: CategoryCreateDto
   ): Promise<void> {
     await this.categoryService.createCategory(user.userId, createDto);
   }
@@ -64,7 +64,7 @@ export class CategoryController {
   @ApiResponse({ status: 412, description: '수정할 label 미입력' })
   async updateCategory(
     @GetUser() user: { userId: number },
-    @Body() updateDto: CategoryUpdateDto
+    @Body(ValidationPipe) updateDto: CategoryUpdateDto
   ): Promise<void> {
     await this.categoryService.updateCategory(user.userId, updateDto);
   }
@@ -78,7 +78,7 @@ export class CategoryController {
   @ApiResponse({ status: 404, description: 'category 없음' })
   async deleteCategory(
     @GetUser() user: { userId: number },
-    @Param('id') categoryId: number
+    @Param('id', ParseIntPipe) categoryId: number
   ): Promise<void> {
     await this.categoryService.deleteCategory(user.userId, categoryId);
   }

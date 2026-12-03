@@ -38,6 +38,9 @@ export class DevlogEntity {
   @Column()
   isPublished!: boolean;
 
+  @Column({ default: 0 })
+  readCnt!: number;
+
   @OneToMany(() => DevlogTagEntity, (devlogTags) => devlogTags.devlog, { cascade: ['insert', 'update'] })
   tags?: DevlogTagEntity[];
 

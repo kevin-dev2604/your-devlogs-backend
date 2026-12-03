@@ -18,6 +18,9 @@ import { DevlogTagEntity } from './adapters/outbound/persistence/devlog-tag.enti
 import { DevlogFileEntity } from './adapters/outbound/persistence/devlog-file.entity';
 import { CommentModule } from '../comment/comment.module';
 import { StorageModule } from '../storage/storage.module';
+import { DevlogDashboardController } from './adapters/inbound/web/devlog-dashboard.controller';
+import { DevlogDashboardService } from './devlog-dashboard.service';
+import { DevlogDashboardUseCase } from './ports/inbound/devlog-dashboard.usecase';
 
 @Module({
   imports: [
@@ -28,7 +31,7 @@ import { StorageModule } from '../storage/storage.module';
     CommentModule,
     StorageModule,
   ],
-  controllers: [DevlogUserController, PublishedDevlogController],
+  controllers: [DevlogDashboardController, DevlogUserController, PublishedDevlogController,],
   providers: [
     // =======================================================
     // 1. Outbound 영역 (Driven Port & Adapter)
@@ -60,7 +63,6 @@ import { StorageModule } from '../storage/storage.module';
       provide: DevlogUseCase,
       useExisting: DevlogService,
     },
-    // [상황 B 지원] 공통/부모 유즈케이스 타입으로 주입받는 곳에도 '동일한' 서비스 인스턴스를 연결 (지금은 미사용)
 
     // [실체 인스턴스] 비즈니스 로직을 수행하는 서비스를 등록합니다.
     // 💡 이때 AuthService 내부 생성자에서 위에서 정의한 포트들을 안전하게 주입받습니다.
@@ -70,6 +72,16 @@ import { StorageModule } from '../storage/storage.module';
     {
       provide: DevlogSchedulingUseCase,
       useExisting: DevlogSchedulingService,
+    },
+
+    // [실체 인스턴스] 비즈니스 로직을 수행하는 서비스를 등록합니다.
+    // 💡 이때 AuthService 내부 생성자에서 위에서 정의한 포트들을 안전하게 주입받습니다.
+    DevlogDashboardService,
+
+    // [상황 A/B 지원] 자식 유즈케이스 타입으로 주입받는 곳에 서비스를 연결
+    {
+      provide: DevlogDashboardUseCase,
+      useExisting: DevlogDashboardService,
     },
     // [상황 B 지원] 공통/부모 유즈케이스 타입으로 주입받는 곳에도 '동일한' 서비스 인스턴스를 연결 (지금은 미사용)
 

@@ -166,6 +166,7 @@
           "kycIVGjhrD-zL_aOLCSsa",
           "xSbbBR7lii4JHZ9KLi9Jx",
           "j8QvME80LccXPip3ohNJa",
+          "03hckmehc05kqdmiiegegao37",
           "HBiwxnvFKdOUgpyuLyRH7",
           "vlmI7LnU2F8uUPr-QoXY_"
         ],
@@ -487,6 +488,15 @@
         "name": "user_id",
         "comment": "user pk",
         "dataType": "bigint",
+        "options": 8
+      },
+      "03hckmehc05kqdmiiegegao37": {
+        "id": "03hckmehc05kqdmiiegegao37",
+        "tableId": "gy0Zg3xOsgXD3pfl0ATnW",
+        "name": "read_cnt",
+        "comment": "read count",
+        "dataType": "int",
+        "default": "0",
         "options": 8
       },
       "9upZBxa_mOxHtghUo8z5W": {

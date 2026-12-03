@@ -1,6 +1,6 @@
 {
   "name": "your-devlogs-backend",
-  "version": "0.0.3",
+  "version": "0.1.0",
   "private": true,
   "description": "Log. Share. Grow.",
   "license": "UNLICENSED",
@@ -67,6 +67,7 @@
     "@types/ioredis": "^4.28.10",
     "@types/jest": "^30.0.0",
     "@types/js-yaml": "^4.0.9",
+    "@types/multer": "^2.3.0",
     "@types/node": "^24.0.0",
     "@types/passport-github2": "^1.2.9",
     "@types/passport-google-oauth20": "^2.0.17",
