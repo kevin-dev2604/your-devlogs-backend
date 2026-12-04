@@ -36,7 +36,7 @@ export class PublishedDevlogController {
   @ApiResponse({ status: 404, description: 'devlog 없음' })
   async readPublishedDevlog(
     @GetUser() user: { userId: number } | null,
-    @Param('publicId', ParseUUIDPipe) publicId: string
+    @Param('publicId') publicId: string
   ): Promise<ReadDevlogResDto> {
     return await this.devlogUseCase.readPublicDevlog(publicId, user?.userId);
   }
@@ -50,7 +50,7 @@ export class PublishedDevlogController {
   @ApiResponse({ status: 200, description: '조회 성공' })
   @ApiResponse({ status: 404, description: 'devlog 없음' })
   async rss(
-    @Param('publicId', ParseUUIDPipe) publicId: string
+    @Param('publicId') publicId: string
   ): Promise<string> {
     return await this.devlogUseCase.feedDevlog(publicId);
   }

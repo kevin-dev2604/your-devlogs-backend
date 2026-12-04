@@ -104,7 +104,6 @@ export class UserInfoRepositoryAdapter implements UserInfoRepositoryPort {
   }
 
   async reactivateUser(user: User): Promise<void> {
-    console.debug();
     try {
       await this.dataSource.transaction(async (manager) => {
         await manager.restore(UserInfoEntity, user.userId);

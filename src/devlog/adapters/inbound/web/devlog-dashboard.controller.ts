@@ -20,7 +20,6 @@ export class DevlogDashboardController {
   async getData(
     @GetUser() user: { userId: number },
   ): Promise<DashBoardResult> {
-    console.debug(`userId: ${user.userId}`);
     return await this.devlogDashboardUseCase.execute(user.userId);
   }
 

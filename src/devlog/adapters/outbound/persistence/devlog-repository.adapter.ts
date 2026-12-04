@@ -52,10 +52,9 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
   async findOneByPublicId(publicId: string, userId?: number): Promise<Devlog | undefined> {
     const entity = await this.repository.createQueryBuilder('d')
       .innerJoinAndSelect('d.user', 'u')
-      .innerJoinAndSelect('d.tags', 't')
-      .innerJoinAndSelect('d.files', 'f')
-      .where('u.deleted_at IS NULL')
-      .andWhere('d.public_id = :publicId', { publicId })
+      .leftJoinAndSelect('d.tags', 't')
+      .leftJoinAndSelect('d.files', 'f')
+      .where('d.public_id = :publicId', { publicId })
       .getOne();
 
     const comments: CommentResponseDto[] = entity ? await this.commentService.listComment(entity.devlogId) : [];
