@@ -23,6 +23,7 @@ redis:
   host: 'localhost'
   port: 6379
   db: 
+  keyHead: 'your_devlog_local'
 
 jwt:
   accessSecret: 'my-secret'

@@ -28,7 +28,8 @@ export class RefreshTokenStrategy extends PassportStrategy(Strategy, 'jwt-refres
       throw new UnauthorizedException("Refresh Token not exists.");
     }
 
-    const savedToken = await this.redis.get(`user:${payload.userId}:refresh_token`);
+    const keyHead = this.configService.get<string>('redis.keyHead');
+    const savedToken = await this.redis.get(`${keyHead}:user:${payload.userId}:refresh_token`);
 
     if (refreshToken !== savedToken) {
       throw new UnauthorizedException("Invalid refresh Token");

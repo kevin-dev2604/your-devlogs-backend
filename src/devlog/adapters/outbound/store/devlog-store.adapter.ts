@@ -15,10 +15,14 @@ const MAX_KEYWORD_LENGTH = 100;
 
 @Injectable()
 export class DevlogStoreAdapter implements DevlogStorePort {
+  private redisKeyHead: string;
+
   constructor(
     @Inject(REDIS_CLIENT) private readonly redis: Redis,
     private configService: ConfigService,
-  ) { }
+  ) {
+    this.redisKeyHead = this.configService.get<string>('redis.keyHead')!;
+  }
 
   async onTagsAdded(tags: string[], at: Date): Promise<void> {
     if (!tags.length) return;
@@ -48,12 +52,12 @@ export class DevlogStoreAdapter implements DevlogStorePort {
     );
     // const weights: number[] = [];
 
-    const out = `keyword:trending:${hours}h`;
+    const out = `${this.redisKeyHead}:keyword:trending:${hours}h`;
     await this.redis.zunionstore(out, keys.length, ...keys);
   }
 
   async findTop(hours: number, limit: number): Promise<TagKeywordCounts[]> {
-    const out = `keyword:trending:${hours}h`;
+    const out = `${this.redisKeyHead}:keyword:trending:${hours}h`;
     const raw = await this.redis.zrevrange(out, 0, limit - 1, 'WITHSCORES');
     const result: TagKeywordCounts[] = [];
 
@@ -91,12 +95,12 @@ export class DevlogStoreAdapter implements DevlogStorePort {
   }
 
   async readRssCache(devlogId: number): Promise<string | null> {
-    const key = `cache:rss:${devlogId}`;
+    const key = `${this.redisKeyHead}:cache:rss:${devlogId}`;
     return await this.redis.get(key);
   }
 
   async saveRssCache(devlogId: number, feedStr: string): Promise<void> {
-    const key = `cache:rss:${devlogId}`;
+    const key = `${this.redisKeyHead}:cache:rss:${devlogId}`;
     await this.redis.set(key, feedStr, 'EX', Number(this.configService.get<number>('rss.cacheExpiresIn')));
   }
 
@@ -110,6 +114,6 @@ export class DevlogStoreAdapter implements DevlogStorePort {
   /** UTC 기준 시간 버킷 키. */
   private hourKey(date: Date = new Date()): string {
     // "2026-10-29T14:05:00.000Z" -> "2026-10-29-14"
-    return HOUR_PREFIX + date.toISOString().slice(0, 13).replace("T", "-");
+    return this.redisKeyHead + ":" + HOUR_PREFIX + date.toISOString().slice(0, 13).replace("T", "-");
   }
 }

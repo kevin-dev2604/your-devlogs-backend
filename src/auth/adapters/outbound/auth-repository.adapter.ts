@@ -8,11 +8,15 @@ import { ConfigService } from "@nestjs/config";
 
 @Injectable()
 export class AuthRepositoryAdapter implements AuthRepositoryPort {
+  private redisKeyHead: string;
+
   constructor(
     @Inject(REDIS_CLIENT) private readonly redis: Redis,
     private configService: ConfigService,
     private jwtService: JwtService
-  ) { }
+  ) { 
+    this.redisKeyHead = this.configService.get<string>('redis.keyHead')!;
+  }
 
   async generateToken(userId: number, existsRefreshToken?: string): Promise<TokenInfoDto> {
     const payload = { userId };
@@ -32,17 +36,17 @@ export class AuthRepositoryAdapter implements AuthRepositoryPort {
   }
 
   async saveRefreshToken(userId: number, token: string): Promise<void> {
-    const key = `user:${userId}:refresh_token`;
+    const key = `${this.redisKeyHead}:user:${userId}:refresh_token`;
     await this.redis.set(key, token, 'EX', Number(this.configService.get<number>('jwt.refreshTokenExpiresIn')));
   }
 
   async getRefreshToken(userId: number): Promise<string | null> {
-    const key = `user:${userId}:refresh_token`;
+    const key = `${this.redisKeyHead}:user:${userId}:refresh_token`;
     return await this.redis.get(key);
   }
 
   async removeRefreshToken(userId: number): Promise<void> {
-    const key = `user:${userId}:refresh_token`;
+    const key = `${this.redisKeyHead}:user:${userId}:refresh_token`;
     await this.redis.del(key);
   }
 

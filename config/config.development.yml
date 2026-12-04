@@ -18,6 +18,7 @@ db:
 
 redis:
   url: ${UPSTASH_REDIS_URL}
+  keyHead: 'your_devlog_dev'
 
 jwt:
   accessSecret: 'P%%3KRbzVKvNH-il'
