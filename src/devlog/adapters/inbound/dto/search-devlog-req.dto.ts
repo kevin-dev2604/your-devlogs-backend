@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsNotEmpty, IsNumber, IsOptional } from "class-validator";
+import { IsBoolean, IsNotEmpty, IsNumber, IsOptional } from "class-validator";
 
 type searchTarget = "TITLE" | "SUBTITLE" | "CONTENTS" | "TAG" | "CATEGORY";
 
@@ -16,4 +16,6 @@ export class SearchDevlogReqDto {
 
   @IsOptional()
   public readonly keyword?: string;
+
+  public readonly isPublished?: boolean;
 }

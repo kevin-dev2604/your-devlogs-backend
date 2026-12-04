@@ -95,6 +95,10 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
       }
     }
 
+    if (params.isPublished !== undefined) {
+      queryBuilder.andWhere("d.is_published = :isPublished", { isPublished: params.isPublished });
+    }
+
     const totalElements = await queryBuilder.getCount();
     const totalPages = Math.ceil(totalElements / params.size);
 
@@ -227,6 +231,7 @@ export class DevlogRepositoryAdapter implements DevlogRepositoryPort {
       .leftJoin("d.category", "c")
       .select("d.devlog_id", "devlogId")
       .addSelect("d.public_id", "publicId")
+      .addSelect("d.is_published", "isPublished")
       .addSelect("u.username", "username")
       .addSelect("u.picture", "picture")
       .addSelect("d.title", "title")

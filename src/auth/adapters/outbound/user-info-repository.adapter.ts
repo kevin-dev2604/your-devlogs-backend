@@ -99,10 +99,12 @@ export class UserInfoRepositoryAdapter implements UserInfoRepositoryPort {
           throw new InternalServerErrorException();
         }
       }
+      throw error; // 이게 빠져 있어서 다른 에러가 조용히 묻힘
     }
   }
 
   async reactivateUser(user: User): Promise<void> {
+    console.debug();
     try {
       await this.dataSource.transaction(async (manager) => {
         await manager.restore(UserInfoEntity, user.userId);
@@ -118,6 +120,7 @@ export class UserInfoRepositoryAdapter implements UserInfoRepositoryPort {
           throw new InternalServerErrorException();
         }
       }
+      throw error; // 이게 빠져 있어서 다른 에러가 조용히 묻힘
     }
   }
 
@@ -158,6 +161,7 @@ export class UserInfoRepositoryAdapter implements UserInfoRepositoryPort {
       provider: entity!.provider,
       email: entity!.email,
       picture: entity!.picture,
+      deletedAt: entity!.deletedAt,
       createdAt: entity!.createdAt,
       updatedAt: entity!.updatedAt
     });
