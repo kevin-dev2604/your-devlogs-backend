@@ -32,8 +32,10 @@ export class UserController {
   @ApiResponse({ status: 200, description: '수정 성공' })
   @ApiResponse({ status: 404, description: '유효하지 않은 유저 토큰' })
   async updateUserProfile(
-    @GetUser() user: { userId: number },
-    @Body(ValidationPipe) updateUserProfileDto: UpdateUserProfileDto
+    @GetUser()
+    user: { userId: number },
+    @Body(new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversion: true } }))
+    updateUserProfileDto: UpdateUserProfileDto
   ): Promise<void> {
     await this.userUseCase.updateUserProfile(user.userId, updateUserProfileDto);
   }
@@ -47,8 +49,10 @@ export class UserController {
   @ApiResponse({ status: 404, description: '유효하지 않은 유저 토큰' })
   @ApiResponse({ status: 409, description: '기존 패스워드 재입력 경고' })
   async updatePassword(
-    @GetUser() user: { userId: number },
-    @Body(ValidationPipe) updatePasswordDto: UpdatePasswordDto
+    @GetUser()
+    user: { userId: number },
+    @Body(new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversion: true } }))
+    updatePasswordDto: UpdatePasswordDto
   ): Promise<void> {
     await this.userUseCase.updatePassword(user.userId, updatePasswordDto);
   }

@@ -22,8 +22,10 @@ export class CommentController {
   @ApiResponse({ status: 200, description: '성공' })
   @ApiResponse({ status: 401, description: '유효하지 않은 유저 토큰' })
   async createComment(
-    @GetUser() user: { userId: number },
-    @Body(ValidationPipe) createDto: CommentCreateDto
+    @GetUser() 
+    user: { userId: number },
+    @Body(new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversion: true } }))
+    createDto: CommentCreateDto
   ): Promise<void> {
     await this.commentService.createComment(user.userId, createDto);
   }
@@ -36,8 +38,10 @@ export class CommentController {
   @ApiResponse({ status: 401, description: '유효하지 않은 유저 토큰' })
   @ApiResponse({ status: 404, description: 'comment 없음' })
   async updateComment(
-    @GetUser() user: { userId: number },
-    @Body(ValidationPipe) updateDto: CommentUpdateDto
+    @GetUser() 
+    user: { userId: number },
+    @Body(new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversion: true } }))
+    updateDto: CommentUpdateDto
   ): Promise<void> {
     await this.commentService.updateComment(user.userId, updateDto);
   }

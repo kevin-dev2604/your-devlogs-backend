@@ -21,8 +21,10 @@ export class StorageController {
   @ApiResponse({ status: 200, description: '성공' })
   @ApiResponse({ status: 401, description: '유효하지 않은 유저 토큰' })
   async uploadUrl(
-    @GetUser() user: { userId: number },
-    @Body(ValidationPipe) uploadFileInfoDto: UploadFileInfoDto
+    @GetUser() 
+    user: { userId: number },
+    @Body(new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversion: true } }))
+    uploadFileInfoDto: UploadFileInfoDto
   ): Promise<UploadUrlInfo> {
     const { path, fileSize } = uploadFileInfoDto;
     return this.storageUseCase.generateUploadUrl(user.userId, path, fileSize);

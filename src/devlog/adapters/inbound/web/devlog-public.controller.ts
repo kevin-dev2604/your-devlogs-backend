@@ -22,7 +22,8 @@ export class PublishedDevlogController {
   @ApiOperation({ summary: '공개된 Devlog 검색', description: '공개된 Devlog 목록을 검색합니다.' })
   @ApiResponse({ status: 200, description: '조회 성공' })
   async searchPublicDevlog(
-    @Query(ValidationPipe) searchDto: SearchDevlogReqDto
+    @Query(new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversion: true } }))
+    searchDto: SearchDevlogReqDto
   ): Promise<SearchDevlogResDto> {
     return await this.devlogUseCase.searchDevlog(searchDto);
   }

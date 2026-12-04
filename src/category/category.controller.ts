@@ -48,8 +48,10 @@ export class CategoryController {
   @ApiResponse({ status: 401, description: '유효하지 않은 유저 토큰' })
   @ApiResponse({ status: 412, description: 'label 미입력' })
   async createCategory(
-    @GetUser() user: { userId: number },
-    @Body(ValidationPipe) createDto: CategoryCreateDto
+    @GetUser()
+    user: { userId: number },
+    @Body(new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversion: true } }))
+    createDto: CategoryCreateDto
   ): Promise<void> {
     await this.categoryService.createCategory(user.userId, createDto);
   }
@@ -63,8 +65,10 @@ export class CategoryController {
   @ApiResponse({ status: 404, description: 'category 없음' })
   @ApiResponse({ status: 412, description: '수정할 label 미입력' })
   async updateCategory(
-    @GetUser() user: { userId: number },
-    @Body(ValidationPipe) updateDto: CategoryUpdateDto
+    @GetUser() 
+    user: { userId: number },
+    @Body(new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversion: true } }))
+    updateDto: CategoryUpdateDto
   ): Promise<void> {
     await this.categoryService.updateCategory(user.userId, updateDto);
   }

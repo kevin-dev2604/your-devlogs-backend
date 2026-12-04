@@ -23,7 +23,8 @@ export class AuthController {
   @ApiResponse({ status: 200, description: '회원가입 성공' })
   @ApiResponse({ status: 400, description: '잘못된 요청 양식 또는 이메일 중복' })
   async signup(
-    @Body(ValidationPipe) createUserDto: CreateUserDto
+    @Body(new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversion: true } }))
+    createUserDto: CreateUserDto
   ): Promise<void> {
     await this.authUseCase.signup(createUserDto);
   }
@@ -36,7 +37,8 @@ export class AuthController {
   @ApiResponse({ status: 404, description: '미가입 ID' })
   @ApiResponse({ status: 409, description: 'OAuth 로그인 대상' })
   async signin(
-    @Body(ValidationPipe) authCredentialDto: AuthCredentialDto
+    @Body(new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversion: true } }))
+    authCredentialDto: AuthCredentialDto
   ): Promise<TokenInfoDto> {
     const result = await this.authUseCase.signin(authCredentialDto);
     return result;

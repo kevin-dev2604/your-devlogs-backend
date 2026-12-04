@@ -23,8 +23,10 @@ export class DevlogUserController {
   @ApiResponse({ status: 200, description: '조회 성공' })
   @ApiResponse({ status: 401, description: '유효하지 않은 유저 토큰' })
   async searchUserDevlog(
-    @GetUser() user: { userId: number },
-    @Query(ValidationPipe) searchDto: SearchDevlogReqDto
+    @GetUser()
+    user: { userId: number },
+    @Query(new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversion: true } })) 
+    searchDto: SearchDevlogReqDto
   ): Promise<SearchDevlogResDto> {
     return await this.devlogUseCase.searchDevlog(searchDto, user.userId!);
   }
@@ -47,8 +49,10 @@ export class DevlogUserController {
   @ApiResponse({ status: 200, description: '성공' })
   @ApiResponse({ status: 401, description: '유효하지 않은 유저 토큰' })
   async createDevlog(
-    @GetUser() user: { userId: number },
-    @Body(ValidationPipe) createDto: CreateDevlogReqDto
+    @GetUser()
+    user: { userId: number },
+    @Body(new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversion: true } }))
+    createDto: CreateDevlogReqDto
   ): Promise<number> {
     return await this.devlogUseCase.createDevlog(user.userId, createDto);
   }
@@ -61,9 +65,12 @@ export class DevlogUserController {
   @ApiResponse({ status: 403, description: '타 user의 devlog에 접근' })
   @ApiResponse({ status: 404, description: 'devlog 없음' })
   async updateDevlog(
-    @GetUser() user: { userId: number },
-    @Param('devlogId', ParseIntPipe) devlogId: number,
-    @Body(ValidationPipe) updateDto: UpdateDevlogReqDto
+    @GetUser() 
+    user: { userId: number },
+    @Param('devlogId', ParseIntPipe) 
+    devlogId: number,
+    @Body(new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversion: true } }))
+    updateDto: UpdateDevlogReqDto
   ): Promise<void> {
     await this.devlogUseCase.updateDevlog(user.userId, devlogId, updateDto);
   }
