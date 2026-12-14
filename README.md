@@ -86,7 +86,6 @@ npm run migration:run
 | `DOCKER_DB_NAME` | 개발 docker DB 이름 | `yourdevlog` |
 | `DOCKER_REDIS_HOST` | 개발 docker Redis 호스트 | (도커 컨테이너 이름으로 직접 설정) |
 | `DOCKER_REDIS_PORT` | 개발 docker Redis 포트 | `6379` |
-| `APP_DOMAIN` | 백엔드 운영 도메인 | `your-devlog.io` |
 | `SUPABASE_DB_HOST` | 운영 Supabase DB 호스트 | (Supabase 정보 등록) |
 | `SUPABASE_DB_PORT` | 운영 Supabase DB 포트 | `5432` |
 | `SUPABASE_DB_USERNAME` | 운영 Supabase DB 사용자 | (Supabase 정보 등록) |
@@ -182,7 +181,8 @@ src
 ├── common                # 공통
 │   ├── config            # 실행시 설정 적용 실행부
 │   ├── decorators        # 공통 데코레이터
-│   ├── infrastructure    # 인프라 접근 모듈
+│   ├── health            # Health Check 모듈
+│   ├── infrastructure    # 인프라 접근 공통 모듈
 │   └── strategies        # 각종 Strategy 관련
 ├── storage               # 첨부파일 및 public media 모듈
 ├── auth                  # 인증 / 인가 모듈
@@ -215,12 +215,12 @@ src
 <!-- > TODO: 배포 환경이 정해지면 채워 주세요. -->
 
 - 배포 환경: render.com 클라우드에 Web Service로 배포
-- 배포 방식: TODO (예: GitHub Actions → Docker 이미지 → 서버 배포)
+- 배포 방식: render.com 에서 GitHub 레포지토리 로드 -> Dockerfile 실행 -> Docker 컨테이너 빌드
 - 운영 시 체크리스트
   - [x] 환경 변수 / 시크릿 주입 확인
   - [x] 마이그레이션 실행 확인
   - [x] Health check 엔드포인트 확인
-  - [ ] DB 백업 설정
+  - [x] DB 백업 설정
 
 <br />
 
@@ -240,4 +240,4 @@ Copyright 2026. 케빈의 스튜디오 all rights reserved.
 
 ## 📬 문의
 
-- Maintainer: 케빈의 스튜디오 / `kevin.j.biz.09876@gmail.com` / `your-devlog.io`
+- Maintainer: 케빈의 스튜디오 / `kevin.j.dev.2604@gmail.com` / `your-devlogs.app`
