@@ -6,6 +6,9 @@ app:
   front:
     domain: ${APP_FRONTEND_DOMAIN}
 
+rss:
+  cacheExpiresIn: 300
+
 db:
   type: 'postgres'
   host: ${SUPABASE_DB_HOST}
