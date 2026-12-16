@@ -119,6 +119,7 @@ export class Devlog {
     this._subTitle = subTitle;
     this._contents = contents;
     this._tags = tags || [];
+    this._fileIds = fileIds || [];
   }
 
   changePublish(isPublished: boolean): void {

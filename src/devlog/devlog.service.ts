@@ -36,7 +36,7 @@ export class DevlogService implements DevlogUseCase {
   }
 
   async updateDevlog(userId: number, devlogId: number, dto: UpdateDevlogReqDto): Promise<void> {
-    const { title, subTitle, contents, categoryId, tags } = dto;
+    const { title, subTitle, contents, categoryId, tags, fileIds } = dto;
     const devlog = await this.devlogRepositoryPort.findOne(devlogId);
 
     if (!devlog) {
@@ -45,7 +45,7 @@ export class DevlogService implements DevlogUseCase {
       throw new UnauthorizedException(`Cannot update another user's devlog.`);
     }
 
-    devlog.modify(title, categoryId, subTitle, contents, tags);
+    devlog.modify(title, categoryId, subTitle, contents, tags, fileIds);
     await this.devlogRepositoryPort.save(devlog);
   }
 
