@@ -1,4 +1,4 @@
-import { Expose, plainToInstance, Transform } from "class-transformer";
+import { Expose, plainToInstance, Transform, Type } from "class-transformer";
 import { Devlog } from "../../../domain/devlog.model";
 import { CommentResponseDto } from "../../../../comment/dto/comment-response.dto";
 import { FileDownloadInfoDto } from "../../../../storage/adapters/inbound/dto/file-download-info.dto";
@@ -29,10 +29,12 @@ export class ReadDevlogResDto {
   @Expose()
   public readonly tags?: string[];
   @Expose()
+  @Type(() => FileDownloadInfoDto)
   public readonly files?: FileDownloadInfoDto[];
   @Expose()
   public readonly readCnt!: number;
   @Expose()
+  @Type(() => CommentResponseDto)
   public readonly comments?: CommentResponseDto[];
   @Expose()
   public readonly isPublished?: boolean;

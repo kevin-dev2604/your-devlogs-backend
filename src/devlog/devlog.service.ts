@@ -71,6 +71,7 @@ export class DevlogService implements DevlogUseCase {
     }
 
     const files = await this.fileInfoRepositoryPort.getFileInfoList(devlog.fileIds);
+    console.debug(files);
     return ReadDevlogResDto.from(devlog, undefined, files);
   }
 
